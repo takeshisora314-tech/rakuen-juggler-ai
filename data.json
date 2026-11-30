@@ -226172,7 +226172,7 @@
   "backfill_checkpoint": {
     "2026-10-22": {
       "status": "partial",
-      "attempted_on": "2026-11-30"
+      "attempted_on": "2026-12-01"
     },
     "2026-10-19": {
       "status": "complete",
@@ -226220,7 +226220,7 @@
     },
     "2026-10-26": {
       "status": "partial",
-      "attempted_on": "2026-11-30"
+      "attempted_on": "2026-12-01"
     },
     "2026-10-08": {
       "status": "complete",
@@ -226509,7 +226509,7 @@
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-11-30T14:17:15.930584+00:00",
+    "attempted_at": "2026-11-30T14:17:56.527428+00:00",
     "models": {},
     "backfill_only": true,
     "history_window": {
@@ -226631,28 +226631,55 @@
         "status": "cached"
       },
       "2026-11-13": {
-        "status": "partial",
-        "models": {
-          "happy8": {
-            "status": "error",
-            "reason": "Duplicate number or installation layout mismatch"
-          }
-        }
+        "status": "cooldown"
       },
       "2026-11-10": {
+        "status": "cooldown"
+      },
+      "2026-10-26": {
         "status": "partial",
         "models": {
           "myj5": {
-            "status": "unavailable",
-            "reason": "Model link not found"
+            "status": "partial",
+            "rows": 19,
+            "expected_rows": 39,
+            "missing_numbers": [
+              2201,
+              2202,
+              2203,
+              2204,
+              2205,
+              2206,
+              2207,
+              2208,
+              2209,
+              2210,
+              2211,
+              2212,
+              2213,
+              2214,
+              2215,
+              2216,
+              2217,
+              2218,
+              2219,
+              2220
+            ]
           }
         }
       },
-      "2026-10-26": {
-        "status": "deferred"
-      },
       "2026-10-22": {
-        "status": "deferred"
+        "status": "partial",
+        "models": {
+          "happy8": {
+            "status": "partial",
+            "rows": 18,
+            "expected_rows": 19,
+            "missing_numbers": [
+              219
+            ]
+          }
+        }
       },
       "2026-10-19": {
         "status": "cached"
@@ -226800,7 +226827,7 @@
       }
     },
     "progress_saves": 5,
-    "progress_record_count": 0
+    "progress_record_count": 37
   },
   "history_coverage": {
     "as_of_date": "2026-11-30",

@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "policy_version": "experimental-v1",
-  "as_of_date": "2026-12-05",
-  "window_start": "2026-09-06",
-  "window_end_exclusive": "2026-12-05",
+  "as_of_date": "2026-12-06",
+  "window_start": "2026-09-07",
+  "window_end_exclusive": "2026-12-06",
   "calendar_days": 90,
-  "input_records_sha256": "0d7b113fe2ca5671b3a881add44e7b57011fa1079712c755044247b8f2485cb7",
+  "input_records_sha256": "34396b4a6cd9c07b40348e899f32fad48ef77655c9370323fb83c178de58a7e0",
   "config_sha256": "232e8522edc6c7a07e0ac58ff801eb50f6a44101908399ae7f785882ca906f4a",
-  "record_count": 13444,
+  "record_count": 13294,
   "prospective": {
     "kind": "prospective",
     "ambiguous_dates_excluded": 0,
@@ -15,7 +15,8 @@
       "myj6": {
         "status_counts": {
           "no_prediction": 1,
-          "complete": 30
+          "complete": 30,
+          "pending_results": 1
         },
         "paired_days": 30,
         "first_date": "2026-10-31",
@@ -51,7 +52,7 @@
         "status_counts": {
           "complete": 10,
           "pending_results": 1,
-          "inactive": 20
+          "inactive": 21
         },
         "paired_days": 10,
         "first_date": "2026-10-27",
@@ -86,7 +87,8 @@
       "neoim": {
         "status_counts": {
           "no_prediction": 1,
-          "complete": 30
+          "complete": 30,
+          "pending_results": 1
         },
         "paired_days": 30,
         "first_date": "2026-10-31",
@@ -121,7 +123,8 @@
       "gogo3": {
         "status_counts": {
           "no_prediction": 1,
-          "complete": 30
+          "complete": 30,
+          "pending_results": 1
         },
         "paired_days": 30,
         "first_date": "2026-10-31",
@@ -157,7 +160,8 @@
         "status_counts": {
           "no_prediction": 2,
           "complete": 21,
-          "invalid_metrics": 8
+          "invalid_metrics": 8,
+          "pending_results": 1
         },
         "paired_days": 21,
         "first_date": "2026-11-01",
@@ -194,7 +198,7 @@
           "no_prediction": 2,
           "complete": 23,
           "invalid_metrics": 5,
-          "pending_results": 1
+          "pending_results": 2
         },
         "paired_days": 23,
         "first_date": "2026-10-31",
@@ -230,7 +234,8 @@
         "status_counts": {
           "no_prediction": 2,
           "complete": 19,
-          "invalid_metrics": 10
+          "invalid_metrics": 10,
+          "pending_results": 1
         },
         "paired_days": 19,
         "first_date": "2026-11-01",
@@ -264,7 +269,7 @@
       },
       "mr": {
         "status_counts": {
-          "no_prediction": 8,
+          "no_prediction": 9,
           "complete": 7,
           "invalid_metrics": 16
         },
@@ -306,9 +311,10 @@
     "models": {
       "myj6": {
         "status_counts": {
-          "inactive": 51,
+          "inactive": 50,
           "no_prediction": 3,
-          "complete": 36
+          "complete": 36,
+          "pending_results": 1
         },
         "paired_days": 36,
         "first_date": "2026-10-30",
@@ -343,71 +349,72 @@
       "myj5": {
         "status_counts": {
           "no_prediction": 3,
-          "complete": 61,
+          "complete": 60,
           "pending_results": 2,
-          "inactive": 24
+          "inactive": 25
         },
-        "paired_days": 61,
-        "first_date": "2026-09-09",
+        "paired_days": 60,
+        "first_date": "2026-09-10",
         "last_date": "2026-11-09",
         "strategies": {
           "balanced": {
-            "count": 183,
-            "positive_count": 83,
-            "positive_rate": 0.453551912568306,
-            "mean_difference": 1.03,
-            "lift_vs_eligible_mean": 54.58,
-            "low_play_count": 32
+            "count": 180,
+            "positive_count": 81,
+            "positive_rate": 0.45,
+            "mean_difference": -10.79,
+            "lift_vs_eligible_mean": 43.68,
+            "low_play_count": 33
           },
           "dip": {
-            "count": 183,
-            "positive_count": 81,
-            "positive_rate": 0.4426229508196721,
-            "mean_difference": 31.16,
-            "lift_vs_eligible_mean": 84.72,
-            "low_play_count": 31
+            "count": 180,
+            "positive_count": 77,
+            "positive_rate": 0.42777777777777776,
+            "mean_difference": -0.22,
+            "lift_vs_eligible_mean": 54.26,
+            "low_play_count": 32
           },
           "rb": {
-            "count": 183,
-            "positive_count": 71,
-            "positive_rate": 0.3879781420765027,
-            "mean_difference": -43.27,
-            "lift_vs_eligible_mean": 10.29,
-            "low_play_count": 42
+            "count": 180,
+            "positive_count": 73,
+            "positive_rate": 0.40555555555555556,
+            "mean_difference": -14.41,
+            "lift_vs_eligible_mean": 40.06,
+            "low_play_count": 40
           }
         }
       },
       "neoim": {
         "status_counts": {
           "no_prediction": 3,
-          "complete": 87
+          "complete": 86,
+          "pending_results": 1
         },
-        "paired_days": 87,
-        "first_date": "2026-09-09",
+        "paired_days": 86,
+        "first_date": "2026-09-10",
         "last_date": "2026-12-04",
         "strategies": {
           "balanced": {
-            "count": 261,
-            "positive_count": 113,
-            "positive_rate": 0.4329501915708812,
-            "mean_difference": 126.65,
-            "lift_vs_eligible_mean": 103.41,
+            "count": 258,
+            "positive_count": 114,
+            "positive_rate": 0.4418604651162791,
+            "mean_difference": 143.55,
+            "lift_vs_eligible_mean": 120.23,
             "low_play_count": 77
           },
           "dip": {
-            "count": 261,
+            "count": 258,
             "positive_count": 121,
-            "positive_rate": 0.46360153256704983,
-            "mean_difference": 144.39,
-            "lift_vs_eligible_mean": 121.15,
-            "low_play_count": 77
+            "positive_rate": 0.4689922480620155,
+            "mean_difference": 161.14,
+            "lift_vs_eligible_mean": 137.82,
+            "low_play_count": 76
           },
           "rb": {
-            "count": 261,
+            "count": 258,
             "positive_count": 101,
-            "positive_rate": 0.38697318007662834,
-            "mean_difference": 33.53,
-            "lift_vs_eligible_mean": 10.29,
+            "positive_rate": 0.39147286821705424,
+            "mean_difference": 38.58,
+            "lift_vs_eligible_mean": 15.27,
             "low_play_count": 89
           }
         }
@@ -415,34 +422,35 @@
       "gogo3": {
         "status_counts": {
           "no_prediction": 3,
-          "complete": 87
+          "complete": 86,
+          "pending_results": 1
         },
-        "paired_days": 87,
-        "first_date": "2026-09-09",
+        "paired_days": 86,
+        "first_date": "2026-09-10",
         "last_date": "2026-12-04",
         "strategies": {
           "balanced": {
-            "count": 261,
-            "positive_count": 113,
-            "positive_rate": 0.4329501915708812,
-            "mean_difference": 30.84,
-            "lift_vs_eligible_mean": 28.8,
+            "count": 258,
+            "positive_count": 111,
+            "positive_rate": 0.43023255813953487,
+            "mean_difference": 31.73,
+            "lift_vs_eligible_mean": 34.12,
             "low_play_count": 64
           },
           "dip": {
-            "count": 261,
-            "positive_count": 116,
-            "positive_rate": 0.4444444444444444,
-            "mean_difference": 62.79,
-            "lift_vs_eligible_mean": 60.75,
+            "count": 258,
+            "positive_count": 113,
+            "positive_rate": 0.437984496124031,
+            "mean_difference": 45.75,
+            "lift_vs_eligible_mean": 48.14,
             "low_play_count": 65
           },
           "rb": {
-            "count": 261,
-            "positive_count": 117,
-            "positive_rate": 0.4482758620689655,
-            "mean_difference": 88.31,
-            "lift_vs_eligible_mean": 86.27,
+            "count": 258,
+            "positive_count": 113,
+            "positive_rate": 0.437984496124031,
+            "mean_difference": 67.98,
+            "lift_vs_eligible_mean": 70.37,
             "low_play_count": 72
           }
         }
@@ -450,117 +458,119 @@
       "funky2": {
         "status_counts": {
           "no_prediction": 5,
-          "complete": 66,
-          "invalid_metrics": 19
+          "invalid_metrics": 19,
+          "complete": 65,
+          "pending_results": 1
         },
-        "paired_days": 66,
-        "first_date": "2026-09-10",
+        "paired_days": 65,
+        "first_date": "2026-09-12",
         "last_date": "2026-12-03",
         "strategies": {
           "balanced": {
-            "count": 198,
-            "positive_count": 84,
-            "positive_rate": 0.42424242424242425,
-            "mean_difference": 9.09,
-            "lift_vs_eligible_mean": 57.83,
-            "low_play_count": 64
+            "count": 195,
+            "positive_count": 82,
+            "positive_rate": 0.4205128205128205,
+            "mean_difference": 5.2,
+            "lift_vs_eligible_mean": 56.59,
+            "low_play_count": 62
           },
           "dip": {
-            "count": 198,
+            "count": 195,
             "positive_count": 78,
-            "positive_rate": 0.3939393939393939,
-            "mean_difference": -2.81,
-            "lift_vs_eligible_mean": 45.93,
-            "low_play_count": 68
+            "positive_rate": 0.4,
+            "mean_difference": 6.17,
+            "lift_vs_eligible_mean": 57.57,
+            "low_play_count": 65
           },
           "rb": {
-            "count": 198,
-            "positive_count": 87,
-            "positive_rate": 0.4393939393939394,
-            "mean_difference": 93.52,
-            "lift_vs_eligible_mean": 142.26,
-            "low_play_count": 64
+            "count": 195,
+            "positive_count": 85,
+            "positive_rate": 0.4358974358974359,
+            "mean_difference": 76.92,
+            "lift_vs_eligible_mean": 128.32,
+            "low_play_count": 62
           }
         }
       },
       "happy8": {
         "status_counts": {
           "no_prediction": 4,
-          "invalid_metrics": 9,
-          "complete": 76,
-          "pending_results": 1
+          "invalid_metrics": 10,
+          "complete": 74,
+          "pending_results": 2
         },
-        "paired_days": 76,
-        "first_date": "2026-09-10",
+        "paired_days": 74,
+        "first_date": "2026-09-12",
         "last_date": "2026-12-04",
         "strategies": {
           "balanced": {
-            "count": 228,
-            "positive_count": 87,
-            "positive_rate": 0.3815789473684211,
-            "mean_difference": 37.55,
-            "lift_vs_eligible_mean": 63.35,
-            "low_play_count": 79
+            "count": 222,
+            "positive_count": 85,
+            "positive_rate": 0.38288288288288286,
+            "mean_difference": 56.51,
+            "lift_vs_eligible_mean": 67.73,
+            "low_play_count": 77
           },
           "dip": {
-            "count": 228,
-            "positive_count": 88,
-            "positive_rate": 0.38596491228070173,
-            "mean_difference": 63.56,
-            "lift_vs_eligible_mean": 89.36,
-            "low_play_count": 78
+            "count": 222,
+            "positive_count": 85,
+            "positive_rate": 0.38288288288288286,
+            "mean_difference": 70.91,
+            "lift_vs_eligible_mean": 82.14,
+            "low_play_count": 76
           },
           "rb": {
-            "count": 228,
-            "positive_count": 86,
-            "positive_rate": 0.37719298245614036,
-            "mean_difference": -7.94,
-            "lift_vs_eligible_mean": 17.86,
-            "low_play_count": 85
+            "count": 222,
+            "positive_count": 84,
+            "positive_rate": 0.3783783783783784,
+            "mean_difference": 2.49,
+            "lift_vs_eligible_mean": 13.71,
+            "low_play_count": 82
           }
         }
       },
       "girls": {
         "status_counts": {
-          "no_prediction": 7,
+          "no_prediction": 8,
           "invalid_metrics": 28,
-          "complete": 55
+          "complete": 53,
+          "pending_results": 1
         },
-        "paired_days": 55,
-        "first_date": "2026-09-10",
+        "paired_days": 53,
+        "first_date": "2026-09-13",
         "last_date": "2026-12-03",
         "strategies": {
           "balanced": {
-            "count": 165,
-            "positive_count": 57,
-            "positive_rate": 0.34545454545454546,
-            "mean_difference": 38.47,
-            "lift_vs_eligible_mean": 28.72,
-            "low_play_count": 55
+            "count": 159,
+            "positive_count": 56,
+            "positive_rate": 0.3522012578616352,
+            "mean_difference": 42.25,
+            "lift_vs_eligible_mean": 19.62,
+            "low_play_count": 52
           },
           "dip": {
-            "count": 165,
-            "positive_count": 60,
-            "positive_rate": 0.36363636363636365,
-            "mean_difference": 85.88,
-            "lift_vs_eligible_mean": 76.13,
-            "low_play_count": 55
+            "count": 159,
+            "positive_count": 58,
+            "positive_rate": 0.36477987421383645,
+            "mean_difference": 83.58,
+            "lift_vs_eligible_mean": 60.96,
+            "low_play_count": 52
           },
           "rb": {
-            "count": 165,
-            "positive_count": 57,
-            "positive_rate": 0.34545454545454546,
-            "mean_difference": -12.61,
-            "lift_vs_eligible_mean": -22.35,
-            "low_play_count": 61
+            "count": 159,
+            "positive_count": 55,
+            "positive_rate": 0.34591194968553457,
+            "mean_difference": -19.78,
+            "lift_vs_eligible_mean": -42.41,
+            "low_play_count": 58
           }
         }
       },
       "mr": {
         "status_counts": {
-          "no_prediction": 18,
-          "invalid_metrics": 48,
-          "complete": 24
+          "no_prediction": 20,
+          "complete": 24,
+          "invalid_metrics": 46
         },
         "paired_days": 24,
         "first_date": "2026-09-13",
@@ -570,25 +580,25 @@
             "count": 72,
             "positive_count": 28,
             "positive_rate": 0.3888888888888889,
-            "mean_difference": 165.22,
-            "lift_vs_eligible_mean": 36.66,
-            "low_play_count": 31
+            "mean_difference": 169.08,
+            "lift_vs_eligible_mean": 49.65,
+            "low_play_count": 32
           },
           "dip": {
             "count": 72,
             "positive_count": 25,
             "positive_rate": 0.3472222222222222,
-            "mean_difference": 68.15,
-            "lift_vs_eligible_mean": -60.41,
-            "low_play_count": 31
+            "mean_difference": 72.01,
+            "lift_vs_eligible_mean": -47.42,
+            "low_play_count": 32
           },
           "rb": {
             "count": 72,
             "positive_count": 29,
             "positive_rate": 0.4027777777777778,
-            "mean_difference": 220.51,
-            "lift_vs_eligible_mean": 91.95,
-            "low_play_count": 35
+            "mean_difference": 224.38,
+            "lift_vs_eligible_mean": 104.94,
+            "low_play_count": 36
           }
         }
       }

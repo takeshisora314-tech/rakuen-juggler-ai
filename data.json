@@ -249290,7 +249290,7 @@
     },
     "2026-09-24": {
       "status": "partial",
-      "attempted_on": "2026-12-11"
+      "attempted_on": "2026-12-12"
     },
     "2026-09-23": {
       "status": "complete",
@@ -249519,19 +249519,22 @@
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-12-10T18:49:22.018940+00:00",
+    "attempted_at": "2026-12-11T15:38:53.664235+00:00",
     "models": {},
     "backfill_only": true,
     "history_window": {
       "days": 90,
       "discovered_report_days": 90,
-      "earliest_discovered": "2026-09-12",
-      "latest_discovered": "2026-12-10",
+      "earliest_discovered": "2026-09-13",
+      "latest_discovered": "2026-12-11",
       "note": "Discovered reports are not proof of complete machine results"
     },
-    "report_date": "2026-12-10",
-    "report_url": "https://min-repo.com/3521013/",
+    "report_date": "2026-12-11",
+    "report_url": "https://min-repo.com/3522861/",
     "backfill": {
+      "2026-12-10": {
+        "status": "cached"
+      },
       "2026-12-09": {
         "status": "cached"
       },
@@ -249761,7 +249764,17 @@
         "status": "cached"
       },
       "2026-09-24": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "happy8": {
+            "status": "partial",
+            "rows": 18,
+            "expected_rows": 19,
+            "missing_numbers": [
+              219
+            ]
+          }
+        }
       },
       "2026-09-23": {
         "status": "cached"
@@ -249795,13 +249808,10 @@
       },
       "2026-09-13": {
         "status": "cached"
-      },
-      "2026-09-12": {
-        "status": "cached"
       }
     },
-    "progress_saves": 1,
-    "progress_record_count": 0
+    "progress_saves": 3,
+    "progress_record_count": 18
   },
   "history_coverage": {
     "as_of_date": "2026-12-12",

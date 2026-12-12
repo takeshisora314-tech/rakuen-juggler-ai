@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-12T12:09:37.102533+00:00",
+  "updated_at": "2026-12-12T14:33:52.909024+00:00",
   "sources": {
     "min-repo": {
       "ok": true,
       "status": 200,
-      "checked_at": "2026-12-12T12:09:37.102533+00:00"
+      "checked_at": "2026-12-12T14:33:52.909024+00:00"
     },
     "ana-slo": {
       "ok": false,
       "status": 403,
-      "checked_at": "2026-12-12T12:09:37.102533+00:00"
+      "checked_at": "2026-12-12T14:33:52.909024+00:00"
     },
     "d-delta": {
       "ok": false,
       "status": 403,
-      "checked_at": "2026-12-12T12:09:37.102533+00:00"
+      "checked_at": "2026-12-12T14:33:52.909024+00:00"
     }
   },
   "layout": {
@@ -148119,7 +148119,7 @@
   ],
   "machine_collection": {
     "status": "partial",
-    "attempted_at": "2026-12-12T12:09:39.685212+00:00",
+    "attempted_at": "2026-12-12T14:33:56.159607+00:00",
     "models": {
       "myj6": {
         "status": "error",
@@ -148153,8 +148153,8 @@
     "backfill_only": false,
     "history_window": {
       "days": 90,
-      "discovered_report_days": 90,
-      "earliest_discovered": "2026-09-13",
+      "discovered_report_days": 89,
+      "earliest_discovered": "2026-09-14",
       "latest_discovered": "2026-12-11",
       "note": "Discovered reports are not proof of complete machine results"
     },
@@ -148306,16 +148306,28 @@
         "status": "cached"
       },
       "2026-11-13": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "happy8": {
+            "status": "error",
+            "reason": "Expected one BB/RB machine table"
+          }
+        }
       },
       "2026-11-10": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "myj5": {
+            "status": "unavailable",
+            "reason": "Model link not found"
+          }
+        }
       },
       "2026-10-26": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-10-22": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-10-19": {
         "status": "cached"
@@ -148393,7 +148405,7 @@
         "status": "cached"
       },
       "2026-09-24": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-09-23": {
         "status": "cached"
@@ -148424,18 +148436,15 @@
       },
       "2026-09-14": {
         "status": "cached"
-      },
-      "2026-09-13": {
-        "status": "cached"
       }
     },
-    "progress_saves": 1,
+    "progress_saves": 5,
     "progress_record_count": 0
   },
   "forecast": {
     "version": "experimental-v1",
-    "date": "2026-12-12",
-    "created_at": "2026-12-12T05:03:53.739424+09:00",
+    "date": "2026-12-13",
+    "created_at": "2026-12-12T14:34:45.185814+00:00",
     "kind": "prospective",
     "policy": {
       "min_history_days": 3,
@@ -153748,12 +153757,7 @@
         ]
       }
     },
-    "snapshot_id": "18c65fb188e0adf040f7a4d6ddc05dc3936a3556cc8b628d38c552020c291747",
-    "display_status": "locked",
-    "delivery": {
-      "deadline_jst": "2026-12-12T08:30:00+09:00",
-      "generated_before_deadline": true
-    }
+    "display_status": "preview"
   },
   "evaluation": {
     "policy_version": "experimental-v1",
@@ -224006,6 +224010,883 @@
           }
         },
         "status": "complete"
+      },
+      {
+        "version": "experimental-v1",
+        "kind": "prospective",
+        "date": "2026-12-12",
+        "snapshot_id": "18c65fb188e0adf040f7a4d6ddc05dc3936a3556cc8b628d38c552020c291747",
+        "models": {
+          "myj6": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 2226,
+                "score": 74.04,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 2238,
+                "score": 70.71,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 2220,
+                "score": 68.09,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 2239,
+                "score": 67.67,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 2228,
+                "score": 65.7,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 6,
+                "number": 2235,
+                "score": 61.92,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 7,
+                "number": 2223,
+                "score": 58.71,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 8,
+                "number": 2203,
+                "score": 55.62,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 9,
+                "number": 2212,
+                "score": 55.0,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 10,
+                "number": 2201,
+                "score": 51.01,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 11,
+                "number": 2234,
+                "score": 49.8,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 12,
+                "number": 2230,
+                "score": 48.35,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 13,
+                "number": 2211,
+                "score": 48.06,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 14,
+                "number": 2209,
+                "score": 47.29,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 15,
+                "number": 2222,
+                "score": 46.96,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 16,
+                "number": 2214,
+                "score": 46.61,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 17,
+                "number": 2232,
+                "score": 44.27,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 18,
+                "number": 2236,
+                "score": 43.64,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 19,
+                "number": 2219,
+                "score": 41.89,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 20,
+                "number": 2210,
+                "score": 41.56,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 21,
+                "number": 2221,
+                "score": 41.06,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 22,
+                "number": 2217,
+                "score": 39.8,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 23,
+                "number": 2225,
+                "score": 39.41,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 24,
+                "number": 2227,
+                "score": 39.02,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 25,
+                "number": 2204,
+                "score": 38.1,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 26,
+                "number": 2229,
+                "score": 38.1,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 27,
+                "number": 2208,
+                "score": 36.46,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 28,
+                "number": 2215,
+                "score": 36.12,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 29,
+                "number": 2205,
+                "score": 36.11,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 30,
+                "number": 2213,
+                "score": 35.69,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 31,
+                "number": 2202,
+                "score": 35.16,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 32,
+                "number": 2218,
+                "score": 34.37,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 33,
+                "number": 2233,
+                "score": 32.88,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 34,
+                "number": 2237,
+                "score": 29.2,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 35,
+                "number": 2231,
+                "score": 28.28,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 36,
+                "number": 2207,
+                "score": 23.21,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "neoim": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 2123,
+                "score": 77.91,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 2101,
+                "score": 74.62,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 2120,
+                "score": 67.73,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 2108,
+                "score": 63.39,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 2130,
+                "score": 63.08,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 6,
+                "number": 2115,
+                "score": 52.7,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 7,
+                "number": 2125,
+                "score": 49.52,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 8,
+                "number": 2114,
+                "score": 49.41,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 9,
+                "number": 2112,
+                "score": 48.86,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 10,
+                "number": 2113,
+                "score": 48.81,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 11,
+                "number": 2104,
+                "score": 47.63,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 12,
+                "number": 2128,
+                "score": 46.58,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 13,
+                "number": 2127,
+                "score": 44.85,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 14,
+                "number": 2118,
+                "score": 44.64,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 15,
+                "number": 2110,
+                "score": 43.98,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 16,
+                "number": 2106,
+                "score": 43.86,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 17,
+                "number": 2102,
+                "score": 42.36,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 18,
+                "number": 2135,
+                "score": 41.69,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 19,
+                "number": 2119,
+                "score": 41.09,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 20,
+                "number": 2103,
+                "score": 39.41,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 21,
+                "number": 2131,
+                "score": 39.21,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 22,
+                "number": 2111,
+                "score": 36.36,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 23,
+                "number": 2122,
+                "score": 36.06,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 24,
+                "number": 2137,
+                "score": 35.91,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 25,
+                "number": 2116,
+                "score": 35.45,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 26,
+                "number": 2121,
+                "score": 35.24,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 27,
+                "number": 2139,
+                "score": 31.19,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 28,
+                "number": 2126,
+                "score": 30.81,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 29,
+                "number": 2138,
+                "score": 29.41,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 30,
+                "number": 2134,
+                "score": 24.81,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 31,
+                "number": 2136,
+                "score": 15.86,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 32,
+                "number": 2129,
+                "score": 14.92,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "gogo3": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 121,
+                "score": 71.18,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 133,
+                "score": 68.82,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 127,
+                "score": 60.14,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 115,
+                "score": 54.22,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 128,
+                "score": 50.7,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 6,
+                "number": 124,
+                "score": 49.89,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 7,
+                "number": 123,
+                "score": 49.85,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 8,
+                "number": 126,
+                "score": 49.46,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 9,
+                "number": 114,
+                "score": 48.25,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 10,
+                "number": 136,
+                "score": 48.01,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 11,
+                "number": 129,
+                "score": 46.09,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 12,
+                "number": 125,
+                "score": 45.58,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 13,
+                "number": 120,
+                "score": 41.71,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 14,
+                "number": 116,
+                "score": 41.06,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 15,
+                "number": 112,
+                "score": 38.81,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 16,
+                "number": 137,
+                "score": 37.58,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 17,
+                "number": 132,
+                "score": 37.45,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 18,
+                "number": 117,
+                "score": 37.22,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 19,
+                "number": 134,
+                "score": 37.2,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 20,
+                "number": 118,
+                "score": 36.86,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 21,
+                "number": 122,
+                "score": 36.13,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 22,
+                "number": 119,
+                "score": 35.73,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 23,
+                "number": 135,
+                "score": 33.89,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 24,
+                "number": 131,
+                "score": 32.29,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 25,
+                "number": 113,
+                "score": 31.9,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 26,
+                "number": 130,
+                "score": 22.34,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "funky2": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 110,
+                "score": 49.56,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 103,
+                "score": 48.62,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 102,
+                "score": 43.5,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 101,
+                "score": 38.27,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 106,
+                "score": 30.41,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 6,
+                "number": 108,
+                "score": 29.94,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 7,
+                "number": 105,
+                "score": 23.01,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "happy8": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 219,
+                "score": 72.98,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 220,
+                "score": 60.53,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 225,
+                "score": 51.48,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 227,
+                "score": 44.61,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 232,
+                "score": 42.21,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 6,
+                "number": 235,
+                "score": 36.09,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 7,
+                "number": 233,
+                "score": 31.45,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 8,
+                "number": 237,
+                "score": 30.57,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 9,
+                "number": 230,
+                "score": 24.1,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "girls": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 202,
+                "score": 49.19,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 201,
+                "score": 47.52,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 3,
+                "number": 205,
+                "score": 47.42,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 4,
+                "number": 203,
+                "score": 44.99,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 5,
+                "number": 207,
+                "score": 36.2,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          },
+          "mr": {
+            "status": "pending_results",
+            "strategies": {},
+            "selected_strategy": "balanced",
+            "prediction_results": [
+              {
+                "rank": 1,
+                "number": 210,
+                "score": 41.67,
+                "status": "pending_results",
+                "actual": null
+              },
+              {
+                "rank": 2,
+                "number": 215,
+                "score": 33.82,
+                "status": "pending_results",
+                "actual": null
+              }
+            ]
+          }
+        },
+        "status": "pending"
       }
     ],
     "retrospective": [
@@ -249462,11 +250343,11 @@
     },
     "2026-11-10": {
       "status": "partial",
-      "attempted_on": "2026-12-12"
+      "attempted_on": "2026-12-13"
     },
     "2026-11-13": {
       "status": "partial",
-      "attempted_on": "2026-12-12"
+      "attempted_on": "2026-12-13"
     }
   },
   "history_backfill": {

@@ -7,6 +7,7 @@ on:
     - cron: "15,35 21 * * *"
     - cron: "15,45 22 * * *"
     - cron: "5,25 23 * * *"
+    - cron: "43 23 * * *" # 08:43 JST: retry with saved data if still needed
 
 permissions:
   contents: read
@@ -32,19 +33,23 @@ jobs:
       - name: Test forecast timing and immutability
         run: python -m unittest test_forecast_engine test_count_tracking -q
       - name: Retry with saved data only inside the morning window
+        env:
+          FORECAST_SCHEDULE: ${{ github.event.schedule }}
         run: |
           python - <<'PY'
+          import os
           from datetime import datetime
           from zoneinfo import ZoneInfo
           from forecast_engine import run
-          from morning_window import in_morning_window
+          from morning_window import in_morning_window, needs_late_retry
           from track_count_predictions import run as track_counts
           now = datetime.now(ZoneInfo('Asia/Tokyo'))
-          if in_morning_window(now):
+          late_slot = os.environ['FORECAST_SCHEDULE'] == '43 23 * * *'
+          if in_morning_window(now) and (not late_slot or needs_late_retry(now)):
               run(now=now)
               track_counts(now=now)
           else:
-              print(f'Skipped outside dated morning window (from Nov 4: 05:00-08:29 JST): {now.isoformat()}')
+              print(f'No morning retry needed at {now.isoformat()}')
           PY
       - name: Save without changing an existing forecast
         run: |

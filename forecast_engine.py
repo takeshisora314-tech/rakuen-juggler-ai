@@ -1,4 +1,5 @@
-from morning_window import morning_deadline, before_morning_deadline, in_morning_window
+from morning_window import (LATE_RETRY_FROM, LATE_RETRY_CUTOFF, morning_deadline,
+                            before_morning_deadline, in_morning_window)
 """Experimental, preregistered rules; no claim of true settings or win probability."""
 import hashlib
 import json
@@ -110,6 +111,9 @@ def make_forecast(config, records, target_day, evaluations=(), created_at=None):
     result = {'version': VERSION, 'date': target_day,
               'created_at': created_at or datetime.now(timezone.utc).isoformat(),
               'kind': 'prospective', 'policy': POLICY, 'models': {}}
+    if str(target) >= LATE_RETRY_FROM:
+        result['policy'] = {**POLICY, 'late_retry_from': LATE_RETRY_FROM,
+                            'late_retry_deadline_jst': LATE_RETRY_CUTOFF.strftime('%H:%M')}
     for model in layout_on(config, target_day):
         model_id = model['model_id']
         rows = [r for r in records if r['model_id'] == model_id

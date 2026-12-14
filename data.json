@@ -241635,7 +241635,7 @@
     },
     "2026-10-26": {
       "status": "partial",
-      "attempted_on": "2026-12-14"
+      "attempted_on": "2026-12-15"
     },
     "2026-10-08": {
       "status": "complete",
@@ -241915,7 +241915,7 @@
     },
     "2026-11-10": {
       "status": "partial",
-      "attempted_on": "2026-12-14"
+      "attempted_on": "2026-12-15"
     },
     "2026-11-13": {
       "status": "partial",
@@ -241928,18 +241928,18 @@
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-12-13T04:49:58.252315+00:00",
+    "attempted_at": "2026-12-14T14:48:02.888107+00:00",
     "models": {},
     "backfill_only": true,
     "history_window": {
       "days": 90,
-      "discovered_report_days": 90,
-      "earliest_discovered": "2026-09-14",
-      "latest_discovered": "2026-12-12",
+      "discovered_report_days": 89,
+      "earliest_discovered": "2026-09-16",
+      "latest_discovered": "2026-12-13",
       "note": "Discovered reports are not proof of complete machine results"
     },
-    "report_date": "2026-12-12",
-    "report_url": "https://min-repo.com/3524748/",
+    "report_date": "2026-12-13",
+    "report_url": "https://min-repo.com/3526793/",
     "backfill": {
       "2026-12-11": {
         "status": "cached"
@@ -242088,17 +242088,32 @@
       "2026-10-20": {
         "status": "cached"
       },
+      "2026-12-12": {
+        "status": "cooldown"
+      },
       "2026-11-13": {
         "status": "cooldown"
       },
       "2026-11-10": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "myj5": {
+            "status": "unavailable",
+            "reason": "Model link not found"
+          }
+        }
       },
       "2026-10-26": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "myj5": {
+            "status": "error",
+            "reason": "Expected one BB/RB machine table"
+          }
+        }
       },
       "2026-10-22": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-10-19": {
         "status": "cached"
@@ -242176,7 +242191,7 @@
         "status": "cached"
       },
       "2026-09-24": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-09-23": {
         "status": "cached"
@@ -242201,15 +242216,9 @@
       },
       "2026-09-16": {
         "status": "cached"
-      },
-      "2026-09-15": {
-        "status": "cached"
-      },
-      "2026-09-14": {
-        "status": "cached"
       }
     },
-    "progress_saves": 1,
+    "progress_saves": 5,
     "progress_record_count": 0
   },
   "history_coverage": {

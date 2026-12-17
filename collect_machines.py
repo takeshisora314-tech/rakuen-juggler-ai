@@ -16,6 +16,7 @@ STORE = "楽園上新屋店"
 AGENT = "RakuenJugglerAI"
 ALIASES = {"funky2": "ファンキージャグラー2KT", "girls": "ジャグラーガールズSS"}
 HEADERS = ["台番", "差枚", "G数", "出率", "BB", "RB", "合成", "BB率", "RB率"]
+HEADERS_WITH_ART = HEADERS[:6] + ["ART"] + HEADERS[6:]
 CHALLENGE = re.compile(r"verify (?:you are|that you are) human|checking your browser|unusual traffic|access denied|ロボットでは|人間であること|captcha", re.I)
 
 
@@ -87,16 +88,18 @@ def integer(value, nonnegative=False):
 
 
 def parse_tables(tables, model, day, source_url, allow_partial=False, *, observe_layout=False):
-    matching = [t for t in tables if t and [normalized(x) for x in t[0]] == HEADERS]
+    matching = [t for t in tables if t and [normalized(x) for x in t[0]] in (HEADERS, HEADERS_WITH_ART)]
     if len(matching) != 1:
         raise ValueError("Expected one BB/RB machine table")
+    header, *data_rows = matching[0]
+    header = [normalized(cell) for cell in header]
     rows, seen = [], set()
-    for cells in matching[0][1:]:
-        if [normalized(x) for x in cells] == HEADERS:
+    for cells in data_rows:
+        if [normalized(x) for x in cells] == header:
             continue  # repeated header inside long tables
         if cells and cells[0] in ("平均", "合計"):
             continue
-        if len(cells) != len(HEADERS):
+        if len(cells) != len(header):
             raise ValueError("Unexpected source columns")
         number = integer(cells[0], True)
         if not number or number in seen or (not observe_layout and number not in model["numbers"]):

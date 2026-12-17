@@ -32,6 +32,16 @@ class MachineTests(unittest.TestCase):
         self.table[1][4] = "-"
         self.assertIsNone(self.parse()[0]["bb"])
 
+    def test_public_table_with_art_column_and_repeated_header(self):
+        legacy_rows = self.parse()
+        for row in self.table:
+            if row is not HEADERS:
+                row.insert(6, "0")
+        header = HEADERS[:6] + ["ART"] + HEADERS[6:]
+        self.table[0] = header
+        self.table.insert(2, header)
+        self.assertEqual(self.parse(), legacy_rows)
+
     def test_unknown_numeric_values_mark_full_table_partial(self):
         for column in (1, 2, 4, 5):
             with self.subTest(column=column):

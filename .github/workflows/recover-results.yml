@@ -4,16 +4,49 @@ on:
   schedule:
     - cron: '41 18 * * *' # 03:41 JST: retry incomplete overnight settlement
     - cron: '28 22 * * *' # 07:28 JST: recover before the morning deadline
+  workflow_run:
+    workflows: ['collect data', 'morning forecast retry']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
-    paths: [.github/workflows/recover-results.yml]
+    paths: [.github/workflows/recover-results.yml, recovery_gate.py, test_recovery_gate.py]
 permissions:
   contents: read
-concurrency:
-  group: collect-data-${{ github.ref }}
-  cancel-in-progress: false
+
 jobs:
+  plan:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'schedule' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.conclusion == 'failure' ||
+        github.event.workflow_run.conclusion == 'timed_out'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      mode: ${{ steps.recovery.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test recovery rules on code changes
+        if: github.event_name == 'push'
+        run: python -m unittest test_recovery_gate -v
+      - name: Check whether recovery is needed
+        if: github.event_name != 'push'
+        id: recovery
+        env:
+          RECOVERY_SCHEDULE: ${{ github.event.schedule }}
+        run: python recovery_gate.py
+
   recover:
+    needs: plan
+    if: needs.plan.outputs.mode != '' && needs.plan.outputs.mode != 'skip'
+    concurrency:
+      group: collect-data-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -22,73 +55,66 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Check whether recovery is needed
+      - name: Recheck after waiting for the recovery runner
         id: recovery
         env:
-          EVENT_NAME: ${{ github.event_name }}
           RECOVERY_SCHEDULE: ${{ github.event.schedule }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          from datetime import datetime, timedelta
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-
-          today = datetime.now(ZoneInfo('Asia/Tokyo')).date()
-          previous = str(today - timedelta(days=1))
-          history = Path('history')
-          answer = history / 'evaluations' / (previous + '.json')
-          saved = history / 'forecasts' / (str(today) + '.json')
-          if os.environ['EVENT_NAME'] != 'schedule':
-              needed = True
-          elif os.environ['RECOVERY_SCHEDULE'] == '41 18 * * *':
-              forecast = history / 'forecasts' / (previous + '.json')
-              needed = forecast.exists() and (
-                  not answer.exists() or json.loads(answer.read_text())['status'] != 'complete')
-          else:
-              needed = not saved.exists() or any(
-                  model['status'] == 'waiting_for_results'
-                  for model in json.loads(saved.read_text())['models'].values())
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              print(f'needed={str(needed).lower()}', file=output)
-          PY
+        run: python recovery_gate.py
       - uses: actions/setup-python@v5
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.recovery.outputs.mode != 'skip'
         with:
           python-version: "3.11"
       - uses: actions/setup-node@v4
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.recovery.outputs.mode == 'collect'
         with:
           node-version: "22"
-      - name: Install dependencies
-        if: steps.recovery.outputs.needed == 'true'
+      - name: Install collection dependencies
+        if: steps.recovery.outputs.mode == 'collect'
         run: python -m pip install -r requirements.txt
+      - name: Install dependencies for saved results
+        if: steps.recovery.outputs.mode == 'saved' || steps.recovery.outputs.mode == 'answer'
+        run: python -m pip install requests==2.34.2
       - name: Verify collector and evaluation
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.recovery.outputs.mode == 'collect'
         run: |
-          python -m unittest test_machine_collector test_collection_runner test_forecast_engine test_answer_status test_count_tracking -v
+          python -m unittest test_recovery_gate test_machine_collector test_collection_runner test_forecast_engine test_answer_status test_count_tracking -v
           node test_frontend.cjs
           node test_research_frontend.cjs
           node test_answer_frontend.cjs
           node test_grape_estimator.cjs
           node test_grape_frontend.cjs
+      - name: Check deadline before starting collection
+        id: prepared
+        if: steps.recovery.outputs.mode != 'skip'
+        env:
+          RECOVERY_SCHEDULE: ${{ github.event.schedule }}
+        run: python recovery_gate.py
       - name: Install Chromium
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.prepared.outputs.mode == 'collect'
         timeout-minutes: 2
         run: python -m playwright install chromium --only-shell
+      - name: Check deadline after browser setup
+        id: browser
+        if: steps.prepared.outputs.mode == 'collect'
+        env:
+          RECOVERY_SCHEDULE: ${{ github.event.schedule }}
+        run: python recovery_gate.py
       - name: Collect Min-repo results
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.browser.outputs.mode == 'collect'
         timeout-minutes: 5
+        continue-on-error: true
         run: python run_collection.py
       - name: Evaluate preserved morning forecasts
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.browser.outputs.mode == 'collect' || steps.browser.outputs.mode == 'saved' || steps.prepared.outputs.mode == 'saved'
         run: |
           python forecast_engine.py
           python check_answers.py
           python track_count_predictions.py
+      - name: Refresh answer status from saved results
+        if: steps.prepared.outputs.mode == 'answer'
+        run: python check_answers.py
       - name: Save recovered results and evidence
-        if: steps.recovery.outputs.needed == 'true'
+        if: always() && !cancelled() && steps.prepared.outputs.mode != '' && steps.prepared.outputs.mode != 'skip'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -99,7 +125,7 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Report actual recovery status
-        if: steps.recovery.outputs.needed == 'true'
+        if: steps.prepared.outputs.mode != '' && steps.prepared.outputs.mode != 'skip'
         run: |
           python - <<'PY'
           import json

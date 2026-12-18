@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142035">
+  <title>ナミに頼む | ジャグラーAI</title>
+  <link rel="stylesheet" href="./nami.css">
+  <script type="module" src="./nami.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="back" href="https://takeshisora314-tech.github.io/rakuen-juggler-ai/">ジャグラーAIに戻る</a>
+      <h1>ナミに頼む</h1>
+      <p>朝予想と答え合わせの確認・復旧</p>
+    </header>
+    <section class="panel" aria-labelledby="status-heading">
+      <div class="heading">
+        <h2 id="status-heading">運用状況</h2>
+        <button id="refresh" type="button" class="quiet">更新</button>
+      </div>
+      <dl>
+        <div><dt>朝予想</dt><dd id="publication">確認中…</dd></div>
+        <div><dt>答え合わせ</dt><dd id="answer">確認中…</dd></div>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="request-heading">
+      <h2 id="request-heading">ナミへの依頼</h2>
+      <form id="request-form">
+        <label for="request">確認したいこと</label>
+        <textarea id="request" maxlength="200" rows="2" placeholder="例　今朝の予想が出てない。再取得して" required></textarea>
+        <button type="submit">ナミに聞く</button>
+      </form>
+      <p id="access-note" class="muted" hidden></p>
+      <form id="operator-form" hidden>
+        <label for="operator-key">管理者キー</label>
+        <input id="operator-key" type="password" autocomplete="current-password" required>
+        <button id="recover" type="submit">再取得と照合を実行</button>
+      </form>
+      <p id="reply" role="status" aria-live="polite" hidden></p>
+      <a id="run-link" target="_blank" rel="noopener noreferrer" hidden>GitHubの実行記録を開く</a>
+      <a id="review-link" href="https://github.com/takeshisora314-tech/rakuen-juggler-ai/pulls" target="_blank" rel="noopener noreferrer" hidden>GitHubで変更案を確認</a>
+    </section>
+  </main>
+</body>
+</html>

@@ -20,10 +20,12 @@ main{max-width:760px;margin:auto;padding:12px}.card{background:#fff;border-radiu
 .note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:11px;font-size:15px;line-height:1.65;margin-bottom:12px}.small{font-size:15px;color:#4b5563;line-height:1.65}input{max-width:100%;padding:8px;border:1px solid #d1d5db;border-radius:8px;font:inherit}h2{font-size:20px}h3{font-size:18px;margin-top:0}a{color:#1d4ed8}.date-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row .no{flex:0 0 72px}.row>div{min-width:0}button,summary,select{min-height:44px}summary{cursor:pointer;padding:10px 0}.small{overflow-wrap:anywhere}.rank-list{margin-top:10px} @media(max-width:420px){main{padding:9px}.card{padding:12px}.row .no{flex-basis:66px;font-size:18px}}
 .grape-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.grape-settings label{font-size:15px}.grape-settings input{display:block;width:100%;margin-top:4px}#grape-results p{overflow-wrap:anywhere}
+header .nami-entry { display:inline-block; margin-top:9px; color:#fff; padding:6px 10px; border:1px solid #7f98bf; border-radius:8px; text-decoration:none; }
+header .nami-entry:focus-visible { outline:2px solid #bfdbfe; outline-offset:3px; }
 </style>
 </head>
 <body>
-<header><h1>🎰 楽園上新屋 ジャグラーAI</h1><div class="sub">実験予想・自動答え合わせ・公開実績</div></header>
+<header><h1>🎰 楽園上新屋 ジャグラーAI</h1><div class="sub">実験予想・自動答え合わせ・公開実績</div><a class="nami-entry" href="nami-admin/public/">ナミに頼む</a></header>
 <nav id="tabs" class="tabs" aria-label="機種選択"></nav>
 <main>
 <section class="card"><button id="refresh-display" type="button">↻ 最新表示に更新</button><p class="small">保存済みの最新予想・答え合わせを読み直します。アプリに戻ったときも自動で確認します。</p><p id="data-refresh-status" class="small" aria-live="polite"></p></section>

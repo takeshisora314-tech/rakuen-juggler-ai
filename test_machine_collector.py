@@ -6,10 +6,12 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import shutil
 from collect_machines import HEADERS, latest_report, merge_records, parse_tables, report_day, follow_public_link
 from collect_sources import BASE, layout_on
 from collect_sources import write_json
+from collect_machines import priority_backfill_queue
 from collect_machines import run, available_reports, collection_result, backfill_models, history_reports, ordered_backfill, backfill_due, collect_history_models, history_coverage
 
 
@@ -171,6 +173,44 @@ class MachineTests(unittest.TestCase):
         checkpoint=json.loads(json.dumps({'2026-10-25':{'status':'error','attempted_on':'2026-10-27'}}))
         reports=[(date(2026,10,n),'https://min-repo.com/1/') for n in (25,24)]
         self.assertEqual(ordered_backfill(reports,checkpoint,date(2026,10,27))[0][0].day,24)
+
+    def test_priority_backfill_starts_after_two_morning_cutoffs_and_keeps_pending_days(self):
+        config = {'models': [
+            {'id': model_id, 'name': model_id, 'installations': [
+                {'from': None, 'until': None, 'numbers': [number]}
+            ]}
+            for model_id, number in [('myj6', 2201), ('neoim', 2101)]
+        ]}
+        jst = ZoneInfo('Asia/Tokyo')
+        cutoff = datetime(2026, 12, 18, 8, 50, tzinfo=jst)
+
+        def row(day, model_id, number, difference=0):
+            return {'date': f'2026-12-{day}', 'model_id': model_id, 'number': number,
+                    'games': 0, 'bb': 0, 'rb': 0, 'difference': difference}
+
+        records = [row(15, 'myj6', 2201), row(15, 'neoim', 2101),
+                   row(16, 'myj6', 2201, None), row(17, 'neoim', 2101)]
+        self.assertEqual(priority_backfill_queue(
+            config, records, cutoff - timedelta(minutes=1), {}
+        ), {})
+        queued = priority_backfill_queue(config, records, cutoff, {})
+        self.assertEqual(queued, {'2026-12-16': ['myj6'], '2026-12-17': ['myj6']})
+        recovered = merge_records(records, [row(16, 'myj6', 2201)])
+        pending = priority_backfill_queue(
+            config, recovered, cutoff, {**queued, '2026-09-01': ['myj6']}
+        )
+        self.assertEqual(pending, {'2026-12-17': ['myj6']})
+        recovered = merge_records(recovered, [row(17, 'myj6', 2201)])
+        self.assertEqual(priority_backfill_queue(config, recovered, cutoff, pending), {})
+
+    def test_priority_report_precedes_unattempted_older_report(self):
+        today = date(2026, 12, 18)
+        reports = [(date(2026, 12, day), f'https://min-repo.com/{day}/')
+                   for day in (17, 16, 15)]
+        checkpoint = {'2026-12-17': {'status': 'partial', 'attempted_on': '2026-12-17'}}
+        ordered = ordered_backfill(reports, checkpoint, today, {'2026-12-17'})
+        self.assertEqual([day.day for day, _ in ordered], [17, 16, 15])
+        self.assertTrue(backfill_due(checkpoint, reports[0][0], today))
 
     def test_each_date_has_its_own_archive(self):
         days = [str(datetime.now(timezone.utc).date()-timedelta(days=n)) for n in (1,2)]

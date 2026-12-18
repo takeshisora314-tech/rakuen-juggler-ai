@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from collect_sources import BASE, SOURCES, layout_on, write_json
+from morning_window import before_morning_deadline
 
 ORIGIN = "https://min-repo.com"
 STORE = "楽園上新屋店"
@@ -64,10 +65,11 @@ def history_reports(links, today):
             if day >= today-timedelta(days=90)][:90]
 
 
-def ordered_backfill(reports, checkpoint, today):
-    # Never-attempted dates first; failed/partial dates cannot starve older days.
-    # Dates are still newest-first inside each group.
-    return sorted(reports,key=lambda item:(str(item[0]) in checkpoint,-item[0].toordinal()))
+def ordered_backfill(reports, checkpoint, today, priority_days=()):
+    # Within each group, try fresh dates before previously attempted dates.
+    return sorted(reports, key=lambda item: (
+        str(item[0]) not in priority_days, str(item[0]) in checkpoint, -item[0].toordinal()
+    ))
 
 
 def backfill_due(checkpoint, day, today):
@@ -170,6 +172,30 @@ def backfill_models(config, day, existing):
         if valid != set(model['numbers']) or len(cached) != len(model['numbers']):
             needed.append(model)
     return needed
+
+
+def priority_backfill_queue(config, records, now, previous):
+    """Retain unresolved model-days after two consecutive morning cutoffs."""
+    closed_morning = now.date()
+    if before_morning_deadline(now):
+        closed_morning -= timedelta(days=1)
+    recent = [str(closed_morning - timedelta(days=offset)) for offset in (1, 2)]
+    floor = str(now.date() - timedelta(days=90))
+    latest = recent[0]
+    retained_days = {day for day in previous if floor <= day <= latest}
+    missing = {
+        day: {model['model_id'] for model in backfill_models(config, day, records)}
+        for day in retained_days.union(recent)
+    }
+    repeated = missing[recent[0]] & missing[recent[1]]
+    queue = {}
+    for day in sorted(missing):
+        pending = set(previous.get(day, ())) & missing[day]
+        if day in recent:
+            pending |= repeated
+        if pending:
+            queue[day] = sorted(pending)
+    return queue
 
 
 def merge_records(existing, incoming):
@@ -310,58 +336,62 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
             results["report_date"] = str(day)
             results['report_url'] = report
             report_ready = "() => Array.from(document.querySelectorAll('a')).some(a => a.search.includes('kishu='))"
-            await visit(report, report_ready, from_link=True)
-            heading = await page.locator("h1").inner_text()
-            if STORE not in heading or report_day(heading.replace(STORE, "").strip(), today) != day:
-                raise ValueError("Report store/date mismatch")
-            model_links = {normalized(link["text"]): link["href"] for link in await links() if "kishu=" in link["href"]}
-            observed = {}
-            for model in ([] if results.get('backfill_only') else layout_on(config, day)):
-                model_id = model["model_id"]
-                url = model_links.get(normalized(ALIASES.get(model_id, model["name"])))
-                if not url:
-                    results["models"][model_id] = {"status": "unavailable", "reason": "Model link not found"}
-                    continue
-                try:
-                    if page.url != report:
-                        await visit(report, report_ready, from_link=True)
-                    await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=True)
-                    title = await page.locator("h1").inner_text()
-                    if STORE not in title or report_day(title.replace(STORE, "").strip(), today) != day:
-                        raise ValueError("Machine page store/date mismatch")
-                    tables = await page.locator("table").evaluate_all("ts => ts.map(t => Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => c.textContent.trim())))")
-                    if observe_layout is not None:
-                        observed[model_id] = parse_tables(tables, model, day, url, allow_partial=True,
-                                                          observe_layout=True)
-                    rows = parse_tables(tables, model, day, url, allow_partial=True)
-                    results["records"].extend(rows)
-                    results["models"][model_id] = collection_result(rows, model)
-                    if persist:
-                        persist()
-                except PermissionError:
-                    raise  # no alternate routes or retries after access restrictions
-                except (ValueError, BrowserTimeout) as error:
-                    results["models"][model_id] = {"status": "error", "reason": str(error)}
-            if observe_layout is not None:
-                changes = observe_layout(day, report, observed)
-                if changes:
-                    results['layout_changes'] = changes
-                    for model in layout_on(config, day):
-                        model_id = model['model_id']
-                        if model_id in changes:
-                            rows = observed[model_id]
-                            if results['models'][model_id]['status'] == 'error':
-                                results['records'].extend(rows)
-                            results['models'][model_id] = collection_result(rows, model)
-                    if persist:
-                        persist()
-            # At most two older report-days per run, all missing models together.
-            # Follow only public rendered links and preserve every cached fact.
+            if not results.get('backfill_only'):
+                await visit(report, report_ready, from_link=True)
+                heading = await page.locator("h1").inner_text()
+                if STORE not in heading or report_day(heading.replace(STORE, "").strip(), today) != day:
+                    raise ValueError("Report store/date mismatch")
+                model_links = {normalized(link["text"]): link["href"] for link in await links() if "kishu=" in link["href"]}
+                observed = {}
+                for model in layout_on(config, day):
+                    model_id = model["model_id"]
+                    url = model_links.get(normalized(ALIASES.get(model_id, model["name"])))
+                    if not url:
+                        results["models"][model_id] = {"status": "unavailable", "reason": "Model link not found"}
+                        continue
+                    try:
+                        if page.url != report:
+                            await visit(report, report_ready, from_link=True)
+                        await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=True)
+                        title = await page.locator("h1").inner_text()
+                        if STORE not in title or report_day(title.replace(STORE, "").strip(), today) != day:
+                            raise ValueError("Machine page store/date mismatch")
+                        tables = await page.locator("table").evaluate_all("ts => ts.map(t => Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => c.textContent.trim())))")
+                        if observe_layout is not None:
+                            observed[model_id] = parse_tables(tables, model, day, url, allow_partial=True,
+                                                              observe_layout=True)
+                        rows = parse_tables(tables, model, day, url, allow_partial=True)
+                        results["records"].extend(rows)
+                        results["models"][model_id] = collection_result(rows, model)
+                        if persist:
+                            persist()
+                    except PermissionError:
+                        raise  # no alternate routes or retries after access restrictions
+                    except (ValueError, BrowserTimeout) as error:
+                        results["models"][model_id] = {"status": "error", "reason": str(error)}
+                if observe_layout is not None:
+                    changes = observe_layout(day, report, observed)
+                    if changes:
+                        results['layout_changes'] = changes
+                        for model in layout_on(config, day):
+                            model_id = model['model_id']
+                            if model_id in changes:
+                                rows = observed[model_id]
+                                if results['models'][model_id]['status'] == 'error':
+                                    results['records'].extend(rows)
+                                results['models'][model_id] = collection_result(rows, model)
+                        if persist:
+                            persist()
+            # Keep the two-day request budget and the per-date cooldown.
             results['backfill'] = {}
-            checkpoint=results.setdefault('checkpoint',{})
+            checkpoint = results.setdefault('checkpoint', {})
+            priorities = results.get('priority_backfill', {})
+            historical_reports = reports if str(day) in priorities else reports[1:]
             attempted_days = 0
-            for past_day, past_report in ordered_backfill(reports[1:],checkpoint,today):
+            for past_day, past_report in ordered_backfill(historical_reports, checkpoint, today, priorities):
                 needed = backfill_models(config, past_day, existing)
+                priority_models = set(priorities.get(str(past_day), ()))
+                needed.sort(key=lambda model: model['model_id'] not in priority_models)
                 if not needed:
                     results['backfill'][str(past_day)] = {'status': 'cached'}
                     continue
@@ -425,6 +455,8 @@ def save_collection_progress(base, result, today, incoming):
     cutoff = str(today-timedelta(days=90))
     data['machine_records'] = [r for r in data['machine_records'] if r['date'] >= cutoff]
     data['backfill_checkpoint'] = result.get('checkpoint', {})
+    if result.get('backfill_only'):
+        data['priority_backfill'] = result['priority_backfill']
     state = {'status':'in_progress', **{k:v for k,v in result.items() if k not in ('records','checkpoint')}}
     data['history_backfill' if result.get('backfill_only') else 'machine_collection'] = state
     data['machine_results_available'] = bool(data['machine_records'])
@@ -446,6 +478,10 @@ def run(base=BASE, backfill_only=False):
     result = {"attempted_at": now.isoformat(), "records": [], "models": {},
               'backfill_only':backfill_only,
               'checkpoint':dict(data.get('backfill_checkpoint',{}))}
+    if backfill_only:
+        result['priority_backfill'] = priority_backfill_queue(
+            config, data.get('machine_records', []), local, data.get('priority_backfill', {})
+        )
     saved_count = 0
     def persist():
         nonlocal saved_count

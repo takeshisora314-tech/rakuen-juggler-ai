@@ -258960,7 +258960,7 @@
     },
     "2026-09-24": {
       "status": "partial",
-      "attempted_on": "2026-12-21"
+      "attempted_on": "2026-12-22"
     },
     "2026-09-23": {
       "status": "complete",
@@ -259205,14 +259205,14 @@
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-12-21T06:08:24.092901+00:00",
+    "attempted_at": "2026-12-21T16:01:22.342595+00:00",
     "models": {},
     "backfill_only": true,
     "priority_backfill": {},
     "history_window": {
       "days": 90,
-      "discovered_report_days": 90,
-      "earliest_discovered": "2026-09-22",
+      "discovered_report_days": 89,
+      "earliest_discovered": "2026-09-23",
       "latest_discovered": "2026-12-20",
       "note": "Discovered reports are not proof of complete machine results"
     },
@@ -259478,17 +259478,24 @@
         "status": "cached"
       },
       "2026-09-24": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "happy8": {
+            "status": "partial",
+            "rows": 18,
+            "expected_rows": 19,
+            "missing_numbers": [
+              219
+            ]
+          }
+        }
       },
       "2026-09-23": {
         "status": "cached"
-      },
-      "2026-09-22": {
-        "status": "cached"
       }
     },
-    "progress_saves": 1,
-    "progress_record_count": 0
+    "progress_saves": 3,
+    "progress_record_count": 18
   },
   "history_coverage": {
     "as_of_date": "2026-12-22",

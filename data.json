@@ -264095,11 +264095,11 @@
     },
     "2026-11-10": {
       "status": "partial",
-      "attempted_on": "2026-12-23"
+      "attempted_on": "2026-12-24"
     },
     "2026-11-13": {
       "status": "partial",
-      "attempted_on": "2026-12-23"
+      "attempted_on": "2026-12-24"
     },
     "2026-12-12": {
       "status": "complete",
@@ -264120,14 +264120,14 @@
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-12-23T06:26:44.206533+00:00",
+    "attempted_at": "2026-12-23T14:14:02.029541+00:00",
     "models": {},
     "backfill_only": true,
     "priority_backfill": {},
     "history_window": {
       "days": 90,
-      "discovered_report_days": 90,
-      "earliest_discovered": "2026-09-24",
+      "discovered_report_days": 89,
+      "earliest_discovered": "2026-09-25",
       "latest_discovered": "2026-12-22",
       "note": "Discovered reports are not proof of complete machine results"
     },
@@ -264312,16 +264312,28 @@
         "status": "cached"
       },
       "2026-11-13": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "happy8": {
+            "status": "error",
+            "reason": "Duplicate number or installation layout mismatch"
+          }
+        }
       },
       "2026-11-10": {
-        "status": "cooldown"
+        "status": "partial",
+        "models": {
+          "myj5": {
+            "status": "unavailable",
+            "reason": "Model link not found"
+          }
+        }
       },
       "2026-10-26": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-10-22": {
-        "status": "cooldown"
+        "status": "deferred"
       },
       "2026-10-19": {
         "status": "cached"
@@ -264397,12 +264409,9 @@
       },
       "2026-09-25": {
         "status": "cached"
-      },
-      "2026-09-24": {
-        "status": "cooldown"
       }
     },
-    "progress_saves": 1,
+    "progress_saves": 5,
     "progress_record_count": 0
   },
   "history_coverage": {

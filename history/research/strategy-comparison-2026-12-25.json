@@ -1,0 +1,2683 @@
+{
+  "kind": "retrospective_paired_strategies",
+  "version": "experimental-v1",
+  "as_of": "2026-12-25",
+  "days": 90,
+  "recent_period_from": "2026-11-25",
+  "record_count": 13295,
+  "data_sha256": "b6a2473d45762706a133f025df0d6c6e1be5c20525fc2a95c52250ce5003850c",
+  "config_sha256": "232e8522edc6c7a07e0ac58ff801eb50f6a44101908399ae7f785882ca906f4a",
+  "changes_live_strategy": false,
+  "limitations": [
+    "All strategies use identical eligible machines and complete outcome dates.",
+    "Daily rankings use only earlier dates; historical publication time is unknown.",
+    "Recent 30 days are a chronological diagnostic, not an untouched holdout.",
+    "Past replay cannot satisfy the 30 prospective day switching requirement.",
+    "Final machine difference is not personal profit or setting accuracy."
+  ],
+  "models": {
+    "myj5": {
+      "excluded": {
+        "insufficient_history": 3,
+        "incomplete_outcomes": 2
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 53,
+              "positive_rate": 0.43089430894308944,
+              "total_difference": 5740,
+              "mean_difference": 46.666666666666664,
+              "low_play_count": 22,
+              "mean_daily_lift": 79.69528076398917,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 41
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 113,
+              "positive_rate": 0.39372822299651566,
+              "total_difference": -11444,
+              "mean_difference": -39.87456445993031,
+              "low_play_count": 53,
+              "mean_daily_lift": -6.845950362607834,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 41
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 51,
+              "positive_rate": 0.4146341463414634,
+              "total_difference": 4821,
+              "mean_difference": 39.19512195121951,
+              "low_play_count": 21,
+              "mean_daily_lift": 72.223736048542,
+              "paired_mean_gain_vs_balanced": -7.471544715447149,
+              "days_better_than_balanced": 10,
+              "days_tied_with_balanced": 18
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 123,
+              "positive_rate": 0.42857142857142855,
+              "total_difference": 13922,
+              "mean_difference": 48.508710801393725,
+              "low_play_count": 52,
+              "mean_daily_lift": 81.53732489871618,
+              "paired_mean_gain_vs_balanced": 88.38327526132404,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 7
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 48,
+              "positive_rate": 0.3902439024390244,
+              "total_difference": -4123,
+              "mean_difference": -33.520325203252035,
+              "low_play_count": 27,
+              "mean_daily_lift": -0.4917111059295505,
+              "paired_mean_gain_vs_balanced": -80.18699186991869,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 3
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 116,
+              "positive_rate": 0.40418118466898956,
+              "total_difference": -19727,
+              "mean_difference": -68.73519163763066,
+              "low_play_count": 55,
+              "mean_daily_lift": -35.70657754030821,
+              "paired_mean_gain_vs_balanced": -28.86062717770036,
+              "days_better_than_balanced": 21,
+              "days_tied_with_balanced": 0
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 53,
+              "positive_rate": 0.43089430894308944,
+              "total_difference": 5740,
+              "mean_difference": 46.666666666666664,
+              "low_play_count": 22,
+              "mean_daily_lift": 79.69528076398917,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 41
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 113,
+              "positive_rate": 0.39372822299651566,
+              "total_difference": -11444,
+              "mean_difference": -39.87456445993031,
+              "low_play_count": 53,
+              "mean_daily_lift": -6.845950362607834,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 41
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 51,
+              "positive_rate": 0.4146341463414634,
+              "total_difference": 4821,
+              "mean_difference": 39.19512195121951,
+              "low_play_count": 21,
+              "mean_daily_lift": 72.223736048542,
+              "paired_mean_gain_vs_balanced": -7.471544715447149,
+              "days_better_than_balanced": 10,
+              "days_tied_with_balanced": 18
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 123,
+              "positive_rate": 0.42857142857142855,
+              "total_difference": 13922,
+              "mean_difference": 48.508710801393725,
+              "low_play_count": 52,
+              "mean_daily_lift": 81.53732489871618,
+              "paired_mean_gain_vs_balanced": 88.38327526132404,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 7
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 41,
+              "count": 123,
+              "positive_count": 48,
+              "positive_rate": 0.3902439024390244,
+              "total_difference": -4123,
+              "mean_difference": -33.520325203252035,
+              "low_play_count": 27,
+              "mean_daily_lift": -0.4917111059295505,
+              "paired_mean_gain_vs_balanced": -80.18699186991869,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 3
+            },
+            "backup": {
+              "days": 41,
+              "count": 287,
+              "positive_count": 116,
+              "positive_rate": 0.40418118466898956,
+              "total_difference": -19727,
+              "mean_difference": -68.73519163763066,
+              "low_play_count": 55,
+              "mean_daily_lift": -35.70657754030821,
+              "paired_mean_gain_vs_balanced": -28.86062717770036,
+              "days_better_than_balanced": 21,
+              "days_tied_with_balanced": 0
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": null,
+            "backup": null
+          },
+          "dip": {
+            "primary": null,
+            "backup": null
+          },
+          "rb": {
+            "primary": null,
+            "backup": null
+          }
+        }
+      }
+    },
+    "neoim": {
+      "excluded": {
+        "insufficient_history": 3,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 115,
+              "positive_rate": 0.44573643410852715,
+              "total_difference": 17593,
+              "mean_difference": 68.18992248062015,
+              "low_play_count": 78,
+              "mean_daily_lift": 58.75317515317224,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 86
+            },
+            "backup": {
+              "days": 86,
+              "count": 596,
+              "positive_count": 247,
+              "positive_rate": 0.41442953020134227,
+              "total_difference": -2317,
+              "mean_difference": -3.8875838926174495,
+              "low_play_count": 226,
+              "mean_daily_lift": -12.191786087137858,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 86
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 118,
+              "positive_rate": 0.4573643410852713,
+              "total_difference": 20094,
+              "mean_difference": 77.88372093023256,
+              "low_play_count": 80,
+              "mean_daily_lift": 68.44697360278464,
+              "paired_mean_gain_vs_balanced": 9.693798449612403,
+              "days_better_than_balanced": 33,
+              "days_tied_with_balanced": 26
+            },
+            "backup": {
+              "days": 86,
+              "count": 596,
+              "positive_count": 258,
+              "positive_rate": 0.43288590604026844,
+              "total_difference": -833,
+              "mean_difference": -1.3976510067114094,
+              "low_play_count": 215,
+              "mean_daily_lift": -9.634311004081377,
+              "paired_mean_gain_vs_balanced": 2.557475083056474,
+              "days_better_than_balanced": 38,
+              "days_tied_with_balanced": 8
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 107,
+              "positive_rate": 0.41472868217054265,
+              "total_difference": 7826,
+              "mean_difference": 30.333333333333332,
+              "low_play_count": 90,
+              "mean_daily_lift": 20.896586005885393,
+              "paired_mean_gain_vs_balanced": -37.85658914728682,
+              "days_better_than_balanced": 38,
+              "days_tied_with_balanced": 5
+            },
+            "backup": {
+              "days": 86,
+              "count": 596,
+              "positive_count": 243,
+              "positive_rate": 0.4077181208053691,
+              "total_difference": -21584,
+              "mean_difference": -36.214765100671144,
+              "low_play_count": 232,
+              "mean_daily_lift": -46.026891292010504,
+              "paired_mean_gain_vs_balanced": -33.83510520487265,
+              "days_better_than_balanced": 40,
+              "days_tied_with_balanced": 1
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 81,
+              "positive_rate": 0.47368421052631576,
+              "total_difference": 25139,
+              "mean_difference": 147.01169590643275,
+              "low_play_count": 54,
+              "mean_daily_lift": 97.86535439254494,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 57
+            },
+            "backup": {
+              "days": 57,
+              "count": 393,
+              "positive_count": 172,
+              "positive_rate": 0.43765903307888043,
+              "total_difference": 16156,
+              "mean_difference": 41.10941475826972,
+              "low_play_count": 147,
+              "mean_daily_lift": -7.004821046051563,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 57
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 85,
+              "positive_rate": 0.49707602339181284,
+              "total_difference": 31204,
+              "mean_difference": 182.4795321637427,
+              "low_play_count": 55,
+              "mean_daily_lift": 133.33319064985488,
+              "paired_mean_gain_vs_balanced": 35.46783625730994,
+              "days_better_than_balanced": 25,
+              "days_tied_with_balanced": 14
+            },
+            "backup": {
+              "days": 57,
+              "count": 393,
+              "positive_count": 176,
+              "positive_rate": 0.44783715012722647,
+              "total_difference": 12641,
+              "mean_difference": 32.16539440203562,
+              "low_play_count": 139,
+              "mean_daily_lift": -15.674996484648059,
+              "paired_mean_gain_vs_balanced": -8.670175438596491,
+              "days_better_than_balanced": 24,
+              "days_tied_with_balanced": 5
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 72,
+              "positive_rate": 0.42105263157894735,
+              "total_difference": 7085,
+              "mean_difference": 41.432748538011694,
+              "low_play_count": 61,
+              "mean_daily_lift": -7.713592975876143,
+              "paired_mean_gain_vs_balanced": -105.57894736842104,
+              "days_better_than_balanced": 25,
+              "days_tied_with_balanced": 2
+            },
+            "backup": {
+              "days": 57,
+              "count": 393,
+              "positive_count": 171,
+              "positive_rate": 0.4351145038167939,
+              "total_difference": 10411,
+              "mean_difference": 26.491094147582697,
+              "low_play_count": 147,
+              "mean_daily_lift": -24.164553711047393,
+              "paired_mean_gain_vs_balanced": -17.159732664995826,
+              "days_better_than_balanced": 27,
+              "days_tied_with_balanced": 1
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 34,
+              "positive_rate": 0.39080459770114945,
+              "total_difference": -7546,
+              "mean_difference": -86.73563218390805,
+              "low_play_count": 24,
+              "mean_daily_lift": -18.122487489732748,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 75,
+              "positive_rate": 0.3694581280788177,
+              "total_difference": -18473,
+              "mean_difference": -91.0,
+              "low_play_count": 79,
+              "mean_daily_lift": -22.386855305824714,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 33,
+              "positive_rate": 0.3793103448275862,
+              "total_difference": -11110,
+              "mean_difference": -127.70114942528735,
+              "low_play_count": 25,
+              "mean_daily_lift": -59.088004731112036,
+              "paired_mean_gain_vs_balanced": -40.96551724137931,
+              "days_better_than_balanced": 8,
+              "days_tied_with_balanced": 12
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 82,
+              "positive_rate": 0.4039408866995074,
+              "total_difference": -13474,
+              "mean_difference": -66.3743842364532,
+              "low_play_count": 76,
+              "mean_daily_lift": 2.2387604577220923,
+              "paired_mean_gain_vs_balanced": 24.625615763546786,
+              "days_better_than_balanced": 14,
+              "days_tied_with_balanced": 3
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 35,
+              "positive_rate": 0.40229885057471265,
+              "total_difference": 741,
+              "mean_difference": 8.517241379310345,
+              "low_play_count": 29,
+              "mean_daily_lift": 77.13038607348564,
+              "paired_mean_gain_vs_balanced": 95.25287356321839,
+              "days_better_than_balanced": 13,
+              "days_tied_with_balanced": 3
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 72,
+              "positive_rate": 0.35467980295566504,
+              "total_difference": -31995,
+              "mean_difference": -157.61083743842366,
+              "low_play_count": 85,
+              "mean_daily_lift": -88.99769274424833,
+              "paired_mean_gain_vs_balanced": -66.61083743842364,
+              "days_better_than_balanced": 13,
+              "days_tied_with_balanced": 0
+            }
+          }
+        }
+      }
+    },
+    "gogo3": {
+      "excluded": {
+        "insufficient_history": 3,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 106,
+              "positive_rate": 0.4108527131782946,
+              "total_difference": 16149,
+              "mean_difference": 62.593023255813954,
+              "low_play_count": 72,
+              "mean_daily_lift": 60.92949412691584,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 86
+            },
+            "backup": {
+              "days": 85,
+              "count": 557,
+              "positive_count": 242,
+              "positive_rate": 0.43447037701974867,
+              "total_difference": -8891,
+              "mean_difference": -15.96229802513465,
+              "low_play_count": 158,
+              "mean_daily_lift": -12.918450199882342,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 85
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 111,
+              "positive_rate": 0.43023255813953487,
+              "total_difference": 26848,
+              "mean_difference": 104.06201550387597,
+              "low_play_count": 72,
+              "mean_daily_lift": 102.39848637497784,
+              "paired_mean_gain_vs_balanced": 41.468992248062015,
+              "days_better_than_balanced": 29,
+              "days_tied_with_balanced": 35
+            },
+            "backup": {
+              "days": 85,
+              "count": 557,
+              "positive_count": 238,
+              "positive_rate": 0.4272890484739677,
+              "total_difference": -10787,
+              "mean_difference": -19.36624775583483,
+              "low_play_count": 156,
+              "mean_daily_lift": -16.082483813327713,
+              "paired_mean_gain_vs_balanced": -3.1640336134453775,
+              "days_better_than_balanced": 34,
+              "days_tied_with_balanced": 17
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 86,
+              "count": 258,
+              "positive_count": 111,
+              "positive_rate": 0.43023255813953487,
+              "total_difference": 21379,
+              "mean_difference": 82.86434108527132,
+              "low_play_count": 77,
+              "mean_daily_lift": 81.20081195637322,
+              "paired_mean_gain_vs_balanced": 20.27131782945737,
+              "days_better_than_balanced": 36,
+              "days_tied_with_balanced": 13
+            },
+            "backup": {
+              "days": 85,
+              "count": 557,
+              "positive_count": 231,
+              "positive_rate": 0.414721723518851,
+              "total_difference": -24487,
+              "mean_difference": -43.96229802513465,
+              "low_play_count": 159,
+              "mean_daily_lift": -51.42214767887395,
+              "paired_mean_gain_vs_balanced": -38.5036974789916,
+              "days_better_than_balanced": 34,
+              "days_tied_with_balanced": 10
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 71,
+              "positive_rate": 0.4152046783625731,
+              "total_difference": 8279,
+              "mean_difference": 48.41520467836257,
+              "low_play_count": 47,
+              "mean_daily_lift": 42.211860727672516,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 57
+            },
+            "backup": {
+              "days": 56,
+              "count": 363,
+              "positive_count": 166,
+              "positive_rate": 0.4573002754820937,
+              "total_difference": 5600,
+              "mean_difference": 15.426997245179063,
+              "low_play_count": 98,
+              "mean_daily_lift": 8.334606539986408,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 56
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 72,
+              "positive_rate": 0.42105263157894735,
+              "total_difference": 9995,
+              "mean_difference": 58.45029239766082,
+              "low_play_count": 47,
+              "mean_daily_lift": 52.24694844697074,
+              "paired_mean_gain_vs_balanced": 10.035087719298252,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 24
+            },
+            "backup": {
+              "days": 56,
+              "count": 363,
+              "positive_count": 162,
+              "positive_rate": 0.4462809917355372,
+              "total_difference": 8424,
+              "mean_difference": 23.206611570247933,
+              "low_play_count": 95,
+              "mean_daily_lift": 15.734266403932,
+              "paired_mean_gain_vs_balanced": 7.399659863945579,
+              "days_better_than_balanced": 25,
+              "days_tied_with_balanced": 11
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 57,
+              "count": 171,
+              "positive_count": 74,
+              "positive_rate": 0.4327485380116959,
+              "total_difference": 9389,
+              "mean_difference": 54.90643274853801,
+              "low_play_count": 50,
+              "mean_daily_lift": 48.703088797847954,
+              "paired_mean_gain_vs_balanced": 6.491228070175444,
+              "days_better_than_balanced": 21,
+              "days_tied_with_balanced": 12
+            },
+            "backup": {
+              "days": 56,
+              "count": 363,
+              "positive_count": 163,
+              "positive_rate": 0.4490358126721763,
+              "total_difference": -5510,
+              "mean_difference": -15.179063360881543,
+              "low_play_count": 98,
+              "mean_daily_lift": -35.31097169130611,
+              "paired_mean_gain_vs_balanced": -43.64557823129252,
+              "days_better_than_balanced": 20,
+              "days_tied_with_balanced": 9
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 35,
+              "positive_rate": 0.40229885057471265,
+              "total_difference": 7870,
+              "mean_difference": 90.45977011494253,
+              "low_play_count": 25,
+              "mean_daily_lift": 97.71932529094582,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            },
+            "backup": {
+              "days": 29,
+              "count": 194,
+              "positive_count": 76,
+              "positive_rate": 0.3917525773195876,
+              "total_difference": -14491,
+              "mean_difference": -74.69587628865979,
+              "low_play_count": 60,
+              "mean_daily_lift": -53.95883562859442,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 39,
+              "positive_rate": 0.4482758620689655,
+              "total_difference": 16853,
+              "mean_difference": 193.71264367816093,
+              "low_play_count": 25,
+              "mean_daily_lift": 200.97219885416416,
+              "paired_mean_gain_vs_balanced": 103.25287356321839,
+              "days_better_than_balanced": 12,
+              "days_tied_with_balanced": 11
+            },
+            "backup": {
+              "days": 29,
+              "count": 194,
+              "positive_count": 76,
+              "positive_rate": 0.3917525773195876,
+              "total_difference": -19211,
+              "mean_difference": -99.02577319587628,
+              "low_play_count": 61,
+              "mean_daily_lift": -77.52172561217402,
+              "paired_mean_gain_vs_balanced": -23.562889983579637,
+              "days_better_than_balanced": 9,
+              "days_tied_with_balanced": 6
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 37,
+              "positive_rate": 0.42528735632183906,
+              "total_difference": 11990,
+              "mean_difference": 137.816091954023,
+              "low_play_count": 27,
+              "mean_daily_lift": 145.07564713002625,
+              "paired_mean_gain_vs_balanced": 47.356321839080465,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 1
+            },
+            "backup": {
+              "days": 29,
+              "count": 194,
+              "positive_count": 68,
+              "positive_rate": 0.35051546391752575,
+              "total_difference": -18977,
+              "mean_difference": -97.81958762886597,
+              "low_play_count": 61,
+              "mean_daily_lift": -82.53338406866007,
+              "paired_mean_gain_vs_balanced": -28.574548440065684,
+              "days_better_than_balanced": 14,
+              "days_tied_with_balanced": 1
+            }
+          }
+        }
+      }
+    },
+    "funky2": {
+      "excluded": {
+        "insufficient_history": 3,
+        "insufficient_eligible_machines": 3,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 83,
+              "count": 223,
+              "positive_count": 93,
+              "positive_rate": 0.4170403587443946,
+              "total_difference": -1213,
+              "mean_difference": -5.439461883408072,
+              "low_play_count": 79,
+              "mean_daily_lift": 33.39513247796378,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 83
+            },
+            "backup": {
+              "days": 59,
+              "count": 262,
+              "positive_count": 93,
+              "positive_rate": 0.3549618320610687,
+              "total_difference": -3511,
+              "mean_difference": -13.400763358778626,
+              "low_play_count": 75,
+              "mean_daily_lift": -73.4751687577959,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 59
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 83,
+              "count": 223,
+              "positive_count": 91,
+              "positive_rate": 0.4080717488789238,
+              "total_difference": 2913,
+              "mean_difference": 13.062780269058296,
+              "low_play_count": 83,
+              "mean_daily_lift": 49.96541360246179,
+              "paired_mean_gain_vs_balanced": 16.570281124497992,
+              "days_better_than_balanced": 20,
+              "days_tied_with_balanced": 50
+            },
+            "backup": {
+              "days": 59,
+              "count": 262,
+              "positive_count": 98,
+              "positive_rate": 0.37404580152671757,
+              "total_difference": -739,
+              "mean_difference": -2.8206106870229006,
+              "low_play_count": 70,
+              "mean_daily_lift": -77.65244882236408,
+              "paired_mean_gain_vs_balanced": -4.177280064568194,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 24
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 83,
+              "count": 223,
+              "positive_count": 91,
+              "positive_rate": 0.4080717488789238,
+              "total_difference": -2507,
+              "mean_difference": -11.242152466367713,
+              "low_play_count": 83,
+              "mean_daily_lift": 28.198345329369406,
+              "paired_mean_gain_vs_balanced": -5.196787148594379,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 51
+            },
+            "backup": {
+              "days": 59,
+              "count": 262,
+              "positive_count": 95,
+              "positive_rate": 0.36259541984732824,
+              "total_difference": -5041,
+              "mean_difference": -19.240458015267176,
+              "low_play_count": 71,
+              "mean_daily_lift": -24.24308643334068,
+              "paired_mean_gain_vs_balanced": 49.23208232445521,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 27
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 56,
+              "count": 155,
+              "positive_count": 70,
+              "positive_rate": 0.45161290322580644,
+              "total_difference": 9022,
+              "mean_difference": 58.20645161290322,
+              "low_play_count": 53,
+              "mean_daily_lift": 76.06486613584825,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 56
+            },
+            "backup": {
+              "days": 45,
+              "count": 210,
+              "positive_count": 73,
+              "positive_rate": 0.3476190476190476,
+              "total_difference": 790,
+              "mean_difference": 3.761904761904762,
+              "low_play_count": 59,
+              "mean_daily_lift": -103.88800785634123,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 45
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 56,
+              "count": 155,
+              "positive_count": 65,
+              "positive_rate": 0.41935483870967744,
+              "total_difference": 9073,
+              "mean_difference": 58.535483870967745,
+              "low_play_count": 56,
+              "mean_daily_lift": 76.3684375644197,
+              "paired_mean_gain_vs_balanced": 0.3035714285714329,
+              "days_better_than_balanced": 14,
+              "days_tied_with_balanced": 31
+            },
+            "backup": {
+              "days": 45,
+              "count": 210,
+              "positive_count": 81,
+              "positive_rate": 0.38571428571428573,
+              "total_difference": 7637,
+              "mean_difference": 36.36666666666667,
+              "low_play_count": 55,
+              "mean_daily_lift": -68.08578563411898,
+              "paired_mean_gain_vs_balanced": 35.80222222222223,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 18
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 56,
+              "count": 155,
+              "positive_count": 67,
+              "positive_rate": 0.432258064516129,
+              "total_difference": 5783,
+              "mean_difference": 37.30967741935484,
+              "low_play_count": 56,
+              "mean_daily_lift": 56.78510423108634,
+              "paired_mean_gain_vs_balanced": -19.279761904761912,
+              "days_better_than_balanced": 13,
+              "days_tied_with_balanced": 30
+            },
+            "backup": {
+              "days": 45,
+              "count": 210,
+              "positive_count": 76,
+              "positive_rate": 0.3619047619047619,
+              "total_difference": 1205,
+              "mean_difference": 5.738095238095238,
+              "low_play_count": 56,
+              "mean_daily_lift": -32.821870290203634,
+              "paired_mean_gain_vs_balanced": 71.06613756613757,
+              "days_better_than_balanced": 13,
+              "days_tied_with_balanced": 19
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 27,
+              "count": 68,
+              "positive_count": 23,
+              "positive_rate": 0.3382352941176471,
+              "total_difference": -10235,
+              "mean_difference": -150.51470588235293,
+              "low_play_count": 26,
+              "mean_daily_lift": -55.105055849500296,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 27
+            },
+            "backup": {
+              "days": 14,
+              "count": 52,
+              "positive_count": 20,
+              "positive_rate": 0.38461538461538464,
+              "total_difference": -4301,
+              "mean_difference": -82.71153846153847,
+              "low_play_count": 16,
+              "mean_daily_lift": 24.280385487528346,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 14
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 27,
+              "count": 68,
+              "positive_count": 26,
+              "positive_rate": 0.38235294117647056,
+              "total_difference": -6160,
+              "mean_difference": -90.58823529411765,
+              "low_play_count": 27,
+              "mean_daily_lift": -4.796413874191654,
+              "paired_mean_gain_vs_balanced": 50.30864197530864,
+              "days_better_than_balanced": 6,
+              "days_tied_with_balanced": 19
+            },
+            "backup": {
+              "days": 14,
+              "count": 52,
+              "positive_count": 17,
+              "positive_rate": 0.3269230769230769,
+              "total_difference": -8376,
+              "mean_difference": -161.07692307692307,
+              "low_play_count": 15,
+              "mean_daily_lift": -108.40243764172335,
+              "paired_mean_gain_vs_balanced": -132.6828231292517,
+              "days_better_than_balanced": 2,
+              "days_tied_with_balanced": 6
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 27,
+              "count": 68,
+              "positive_count": 24,
+              "positive_rate": 0.35294117647058826,
+              "total_difference": -8290,
+              "mean_difference": -121.91176470588235,
+              "low_play_count": 27,
+              "mean_daily_lift": -31.092710170487948,
+              "paired_mean_gain_vs_balanced": 24.012345679012352,
+              "days_better_than_balanced": 4,
+              "days_tied_with_balanced": 21
+            },
+            "backup": {
+              "days": 14,
+              "count": 52,
+              "positive_count": 19,
+              "positive_rate": 0.36538461538461536,
+              "total_difference": -6246,
+              "mean_difference": -120.11538461538461,
+              "low_play_count": 15,
+              "mean_daily_lift": 3.3315759637188234,
+              "paired_mean_gain_vs_balanced": -20.94880952380952,
+              "days_better_than_balanced": 2,
+              "days_tied_with_balanced": 8
+            }
+          }
+        }
+      }
+    },
+    "happy8": {
+      "excluded": {
+        "insufficient_history": 3,
+        "incomplete_outcomes": 2,
+        "insufficient_eligible_machines": 1
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 84,
+              "count": 235,
+              "positive_count": 85,
+              "positive_rate": 0.3617021276595745,
+              "total_difference": -4034,
+              "mean_difference": -17.16595744680851,
+              "low_play_count": 88,
+              "mean_daily_lift": -13.87243232354079,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 84
+            },
+            "backup": {
+              "days": 66,
+              "count": 353,
+              "positive_count": 124,
+              "positive_rate": 0.35127478753541075,
+              "total_difference": 3711,
+              "mean_difference": 10.512747875354108,
+              "low_play_count": 122,
+              "mean_daily_lift": -50.04254734395813,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 66
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 84,
+              "count": 235,
+              "positive_count": 88,
+              "positive_rate": 0.37446808510638296,
+              "total_difference": 5368,
+              "mean_difference": 22.842553191489362,
+              "low_play_count": 89,
+              "mean_daily_lift": 23.437091485983007,
+              "paired_mean_gain_vs_balanced": 37.30952380952381,
+              "days_better_than_balanced": 25,
+              "days_tied_with_balanced": 44
+            },
+            "backup": {
+              "days": 66,
+              "count": 353,
+              "positive_count": 117,
+              "positive_rate": 0.3314447592067989,
+              "total_difference": -8476,
+              "mean_difference": -24.011331444759207,
+              "low_play_count": 119,
+              "mean_daily_lift": -83.03046220687297,
+              "paired_mean_gain_vs_balanced": -32.98791486291487,
+              "days_better_than_balanced": 21,
+              "days_tied_with_balanced": 19
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 84,
+              "count": 235,
+              "positive_count": 82,
+              "positive_rate": 0.34893617021276596,
+              "total_difference": -5422,
+              "mean_difference": -23.072340425531916,
+              "low_play_count": 96,
+              "mean_daily_lift": -19.380368831477295,
+              "paired_mean_gain_vs_balanced": -5.507936507936506,
+              "days_better_than_balanced": 27,
+              "days_tied_with_balanced": 35
+            },
+            "backup": {
+              "days": 66,
+              "count": 353,
+              "positive_count": 126,
+              "positive_rate": 0.35694050991501414,
+              "total_difference": 13938,
+              "mean_difference": 39.48441926345609,
+              "low_play_count": 120,
+              "mean_daily_lift": -11.968340994751781,
+              "paired_mean_gain_vs_balanced": 38.07420634920634,
+              "days_better_than_balanced": 24,
+              "days_tied_with_balanced": 15
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 55,
+              "count": 156,
+              "positive_count": 52,
+              "positive_rate": 0.3333333333333333,
+              "total_difference": -788,
+              "mean_difference": -5.051282051282051,
+              "low_play_count": 58,
+              "mean_daily_lift": 12.085531991931516,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 55
+            },
+            "backup": {
+              "days": 45,
+              "count": 241,
+              "positive_count": 83,
+              "positive_rate": 0.34439834024896265,
+              "total_difference": 3013,
+              "mean_difference": 12.50207468879668,
+              "low_play_count": 84,
+              "mean_daily_lift": -69.25366195695143,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 45
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 55,
+              "count": 156,
+              "positive_count": 50,
+              "positive_rate": 0.32051282051282054,
+              "total_difference": 3104,
+              "mean_difference": 19.897435897435898,
+              "low_play_count": 60,
+              "mean_daily_lift": 35.6734107798103,
+              "paired_mean_gain_vs_balanced": 23.587878787878783,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 25
+            },
+            "backup": {
+              "days": 45,
+              "count": 241,
+              "positive_count": 84,
+              "positive_rate": 0.34854771784232363,
+              "total_difference": 4117,
+              "mean_difference": 17.08298755186722,
+              "low_play_count": 79,
+              "mean_daily_lift": -77.3899053431948,
+              "paired_mean_gain_vs_balanced": -8.136243386243393,
+              "days_better_than_balanced": 18,
+              "days_tied_with_balanced": 10
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 55,
+              "count": 156,
+              "positive_count": 53,
+              "positive_rate": 0.33974358974358976,
+              "total_difference": -4031,
+              "mean_difference": -25.83974358974359,
+              "low_play_count": 62,
+              "mean_daily_lift": -7.569013462613937,
+              "paired_mean_gain_vs_balanced": -19.654545454545456,
+              "days_better_than_balanced": 19,
+              "days_tied_with_balanced": 20
+            },
+            "backup": {
+              "days": 45,
+              "count": 241,
+              "positive_count": 81,
+              "positive_rate": 0.3360995850622407,
+              "total_difference": 13476,
+              "mean_difference": 55.91701244813278,
+              "low_play_count": 84,
+              "mean_daily_lift": -17.66794767123715,
+              "paired_mean_gain_vs_balanced": 51.58571428571428,
+              "days_better_than_balanced": 16,
+              "days_tied_with_balanced": 10
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 29,
+              "count": 79,
+              "positive_count": 33,
+              "positive_rate": 0.4177215189873418,
+              "total_difference": -3246,
+              "mean_difference": -41.08860759493671,
+              "low_play_count": 30,
+              "mean_daily_lift": -63.10305430116069,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            },
+            "backup": {
+              "days": 21,
+              "count": 112,
+              "positive_count": 41,
+              "positive_rate": 0.36607142857142855,
+              "total_difference": 698,
+              "mean_difference": 6.232142857142857,
+              "low_play_count": 38,
+              "mean_daily_lift": -8.87587317325819,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 21
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 29,
+              "count": 79,
+              "positive_count": 38,
+              "positive_rate": 0.4810126582278481,
+              "total_difference": 2264,
+              "mean_difference": 28.658227848101266,
+              "low_play_count": 29,
+              "mean_daily_lift": 0.23027903217266338,
+              "paired_mean_gain_vs_balanced": 63.333333333333336,
+              "days_better_than_balanced": 8,
+              "days_tied_with_balanced": 19
+            },
+            "backup": {
+              "days": 21,
+              "count": 112,
+              "positive_count": 33,
+              "positive_rate": 0.29464285714285715,
+              "total_difference": -12593,
+              "mean_difference": -112.4375,
+              "low_play_count": 40,
+              "mean_daily_lift": -95.11736977189763,
+              "paired_mean_gain_vs_balanced": -86.24149659863946,
+              "days_better_than_balanced": 3,
+              "days_tied_with_balanced": 9
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 29,
+              "count": 79,
+              "positive_count": 29,
+              "positive_rate": 0.3670886075949367,
+              "total_difference": -1391,
+              "mean_difference": -17.60759493670886,
+              "low_play_count": 34,
+              "mean_daily_lift": -41.78121522070091,
+              "paired_mean_gain_vs_balanced": 21.321839080459778,
+              "days_better_than_balanced": 8,
+              "days_tied_with_balanced": 15
+            },
+            "backup": {
+              "days": 21,
+              "count": 112,
+              "positive_count": 45,
+              "positive_rate": 0.4017857142857143,
+              "total_difference": 462,
+              "mean_difference": 4.125,
+              "low_play_count": 36,
+              "mean_daily_lift": 0.2451018834311537,
+              "paired_mean_gain_vs_balanced": 9.120975056689339,
+              "days_better_than_balanced": 8,
+              "days_tied_with_balanced": 5
+            }
+          }
+        }
+      }
+    },
+    "girls": {
+      "excluded": {
+        "insufficient_history": 3,
+        "insufficient_eligible_machines": 3,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 83,
+              "count": 207,
+              "positive_count": 91,
+              "positive_rate": 0.4396135265700483,
+              "total_difference": 29447,
+              "mean_difference": 142.256038647343,
+              "low_play_count": 72,
+              "mean_daily_lift": 53.166288965385355,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 83
+            },
+            "backup": {
+              "days": 47,
+              "count": 182,
+              "positive_count": 68,
+              "positive_rate": 0.37362637362637363,
+              "total_difference": -6855,
+              "mean_difference": -37.66483516483517,
+              "low_play_count": 62,
+              "mean_daily_lift": -127.41520601148262,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 47
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 83,
+              "count": 207,
+              "positive_count": 94,
+              "positive_rate": 0.45410628019323673,
+              "total_difference": 38335,
+              "mean_difference": 185.19323671497585,
+              "low_play_count": 72,
+              "mean_daily_lift": 88.86106808185122,
+              "paired_mean_gain_vs_balanced": 35.69477911646585,
+              "days_better_than_balanced": 9,
+              "days_tied_with_balanced": 68
+            },
+            "backup": {
+              "days": 47,
+              "count": 182,
+              "positive_count": 65,
+              "positive_rate": 0.35714285714285715,
+              "total_difference": -15743,
+              "mean_difference": -86.5,
+              "low_play_count": 62,
+              "mean_daily_lift": -185.12087977034784,
+              "paired_mean_gain_vs_balanced": -57.705673758865245,
+              "days_better_than_balanced": 6,
+              "days_tied_with_balanced": 32
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 83,
+              "count": 207,
+              "positive_count": 85,
+              "positive_rate": 0.4106280193236715,
+              "total_difference": 11159,
+              "mean_difference": 53.908212560386474,
+              "low_play_count": 77,
+              "mean_daily_lift": -20.27949416714477,
+              "paired_mean_gain_vs_balanced": -73.44578313253012,
+              "days_better_than_balanced": 6,
+              "days_tied_with_balanced": 60
+            },
+            "backup": {
+              "days": 47,
+              "count": 182,
+              "positive_count": 74,
+              "positive_rate": 0.4065934065934066,
+              "total_difference": 11433,
+              "mean_difference": 62.81868131868132,
+              "low_play_count": 57,
+              "mean_daily_lift": 88.4447230665316,
+              "paired_mean_gain_vs_balanced": 215.85992907801418,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 24
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 55,
+              "count": 131,
+              "positive_count": 55,
+              "positive_rate": 0.4198473282442748,
+              "total_difference": 13661,
+              "mean_difference": 104.2824427480916,
+              "low_play_count": 46,
+              "mean_daily_lift": 29.19227272727272,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 55
+            },
+            "backup": {
+              "days": 27,
+              "count": 104,
+              "positive_count": 36,
+              "positive_rate": 0.34615384615384615,
+              "total_difference": -4679,
+              "mean_difference": -44.99038461538461,
+              "low_play_count": 36,
+              "mean_daily_lift": -89.08302469135803,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 27
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 55,
+              "count": 131,
+              "positive_count": 57,
+              "positive_rate": 0.4351145038167939,
+              "total_difference": 19819,
+              "mean_difference": 151.29007633587787,
+              "low_play_count": 45,
+              "mean_daily_lift": 66.51348484848484,
+              "paired_mean_gain_vs_balanced": 37.32121212121211,
+              "days_better_than_balanced": 4,
+              "days_tied_with_balanced": 48
+            },
+            "backup": {
+              "days": 27,
+              "count": 104,
+              "positive_count": 34,
+              "positive_rate": 0.3269230769230769,
+              "total_difference": -10837,
+              "mean_difference": -104.20192307692308,
+              "low_play_count": 37,
+              "mean_daily_lift": -138.9904320987654,
+              "paired_mean_gain_vs_balanced": -49.907407407407405,
+              "days_better_than_balanced": 3,
+              "days_tied_with_balanced": 20
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 55,
+              "count": 131,
+              "positive_count": 52,
+              "positive_rate": 0.3969465648854962,
+              "total_difference": 7596,
+              "mean_difference": 57.98473282442748,
+              "low_play_count": 49,
+              "mean_daily_lift": -7.56530303030303,
+              "paired_mean_gain_vs_balanced": -36.75757575757575,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 41
+            },
+            "backup": {
+              "days": 27,
+              "count": 104,
+              "positive_count": 39,
+              "positive_rate": 0.375,
+              "total_difference": 1386,
+              "mean_difference": 13.326923076923077,
+              "low_play_count": 33,
+              "mean_daily_lift": 9.03981481481482,
+              "paired_mean_gain_vs_balanced": 98.12283950617284,
+              "days_better_than_balanced": 9,
+              "days_tied_with_balanced": 13
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 28,
+              "count": 76,
+              "positive_count": 36,
+              "positive_rate": 0.47368421052631576,
+              "total_difference": 15786,
+              "mean_difference": 207.71052631578948,
+              "low_play_count": 26,
+              "mean_daily_lift": 100.2581065759637,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 28
+            },
+            "backup": {
+              "days": 20,
+              "count": 78,
+              "positive_count": 32,
+              "positive_rate": 0.41025641025641024,
+              "total_difference": -2176,
+              "mean_difference": -27.897435897435898,
+              "low_play_count": 26,
+              "mean_daily_lift": -179.1636507936508,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 20
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 28,
+              "count": 76,
+              "positive_count": 37,
+              "positive_rate": 0.4868421052631579,
+              "total_difference": 18516,
+              "mean_difference": 243.6315789473684,
+              "low_play_count": 27,
+              "mean_daily_lift": 132.7581065759637,
+              "paired_mean_gain_vs_balanced": 32.49999999999999,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 20
+            },
+            "backup": {
+              "days": 20,
+              "count": 78,
+              "positive_count": 31,
+              "positive_rate": 0.3974358974358974,
+              "total_difference": -4906,
+              "mean_difference": -62.8974358974359,
+              "low_play_count": 25,
+              "mean_daily_lift": -247.39698412698417,
+              "paired_mean_gain_vs_balanced": -68.23333333333333,
+              "days_better_than_balanced": 3,
+              "days_tied_with_balanced": 12
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 28,
+              "count": 76,
+              "positive_count": 33,
+              "positive_rate": 0.4342105263157895,
+              "total_difference": 3563,
+              "mean_difference": 46.88157894736842,
+              "low_play_count": 28,
+              "mean_daily_lift": -45.253798185941044,
+              "paired_mean_gain_vs_balanced": -145.51190476190476,
+              "days_better_than_balanced": 1,
+              "days_tied_with_balanced": 19
+            },
+            "backup": {
+              "days": 20,
+              "count": 78,
+              "positive_count": 35,
+              "positive_rate": 0.44871794871794873,
+              "total_difference": 10047,
+              "mean_difference": 128.80769230769232,
+              "low_play_count": 24,
+              "mean_daily_lift": 195.64134920634922,
+              "paired_mean_gain_vs_balanced": 374.805,
+              "days_better_than_balanced": 8,
+              "days_tied_with_balanced": 11
+            }
+          }
+        }
+      }
+    },
+    "mr": {
+      "excluded": {
+        "insufficient_history": 3,
+        "insufficient_eligible_machines": 17,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-18",
+        "2026-10-19",
+        "2026-10-21",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-18",
+        "2026-11-21",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 69,
+              "count": 142,
+              "positive_count": 52,
+              "positive_rate": 0.36619718309859156,
+              "total_difference": 2363,
+              "mean_difference": 16.640845070422536,
+              "low_play_count": 74,
+              "mean_daily_lift": 20.88236714975845,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 69
+            },
+            "backup": {
+              "days": 18,
+              "count": 40,
+              "positive_count": 16,
+              "positive_rate": 0.4,
+              "total_difference": 741,
+              "mean_difference": 18.525,
+              "low_play_count": 21,
+              "mean_daily_lift": -118.79351851851851,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 18
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 69,
+              "count": 142,
+              "positive_count": 48,
+              "positive_rate": 0.3380281690140845,
+              "total_difference": -4440,
+              "mean_difference": -31.267605633802816,
+              "low_play_count": 74,
+              "mean_daily_lift": -11.98236714975846,
+              "paired_mean_gain_vs_balanced": -32.864734299516904,
+              "days_better_than_balanced": 2,
+              "days_tied_with_balanced": 62
+            },
+            "backup": {
+              "days": 18,
+              "count": 40,
+              "positive_count": 20,
+              "positive_rate": 0.5,
+              "total_difference": 7544,
+              "mean_difference": 188.6,
+              "low_play_count": 21,
+              "mean_daily_lift": 37.5861111111111,
+              "paired_mean_gain_vs_balanced": 156.37962962962962,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 11
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 69,
+              "count": 142,
+              "positive_count": 53,
+              "positive_rate": 0.3732394366197183,
+              "total_difference": 6668,
+              "mean_difference": 46.95774647887324,
+              "low_play_count": 78,
+              "mean_daily_lift": 41.67946859903382,
+              "paired_mean_gain_vs_balanced": 20.797101449275363,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 59
+            },
+            "backup": {
+              "days": 18,
+              "count": 40,
+              "positive_count": 15,
+              "positive_rate": 0.375,
+              "total_difference": -3564,
+              "mean_difference": -89.1,
+              "low_play_count": 17,
+              "mean_daily_lift": -162.5064814814815,
+              "paired_mean_gain_vs_balanced": -43.71296296296296,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 8
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 48,
+              "count": 99,
+              "positive_count": 39,
+              "positive_rate": 0.3939393939393939,
+              "total_difference": 9862,
+              "mean_difference": 99.61616161616162,
+              "low_play_count": 46,
+              "mean_daily_lift": 38.76736111111111,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 48
+            },
+            "backup": {
+              "days": 14,
+              "count": 33,
+              "positive_count": 13,
+              "positive_rate": 0.3939393939393939,
+              "total_difference": 1667,
+              "mean_difference": 50.515151515151516,
+              "low_play_count": 17,
+              "mean_daily_lift": -209.86904761904765,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 14
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 48,
+              "count": 99,
+              "positive_count": 35,
+              "positive_rate": 0.35353535353535354,
+              "total_difference": 2595,
+              "mean_difference": 26.21212121212121,
+              "low_play_count": 46,
+              "mean_daily_lift": -11.697916666666673,
+              "paired_mean_gain_vs_balanced": -50.46527777777778,
+              "days_better_than_balanced": 1,
+              "days_tied_with_balanced": 43
+            },
+            "backup": {
+              "days": 14,
+              "count": 33,
+              "positive_count": 17,
+              "positive_rate": 0.5151515151515151,
+              "total_difference": 8934,
+              "mean_difference": 270.72727272727275,
+              "low_play_count": 17,
+              "mean_daily_lift": -4.333333333333337,
+              "paired_mean_gain_vs_balanced": 205.53571428571428,
+              "days_better_than_balanced": 4,
+              "days_tied_with_balanced": 9
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 48,
+              "count": 99,
+              "positive_count": 40,
+              "positive_rate": 0.40404040404040403,
+              "total_difference": 14167,
+              "mean_difference": 143.1010101010101,
+              "low_play_count": 50,
+              "mean_daily_lift": 68.66319444444444,
+              "paired_mean_gain_vs_balanced": 29.895833333333336,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 38
+            },
+            "backup": {
+              "days": 14,
+              "count": 33,
+              "positive_count": 12,
+              "positive_rate": 0.36363636363636365,
+              "total_difference": -2638,
+              "mean_difference": -79.93939393939394,
+              "low_play_count": 13,
+              "mean_daily_lift": -266.0714285714286,
+              "paired_mean_gain_vs_balanced": -56.20238095238095,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 4
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 21,
+              "count": 43,
+              "positive_count": 13,
+              "positive_rate": 0.3023255813953488,
+              "total_difference": -7499,
+              "mean_difference": -174.3953488372093,
+              "low_play_count": 28,
+              "mean_daily_lift": -19.99761904761905,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 21
+            },
+            "backup": {
+              "days": 4,
+              "count": 7,
+              "positive_count": 3,
+              "positive_rate": 0.42857142857142855,
+              "total_difference": -926,
+              "mean_difference": -132.28571428571428,
+              "low_play_count": 4,
+              "mean_daily_lift": 199.9708333333333,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 4
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 21,
+              "count": 43,
+              "positive_count": 13,
+              "positive_rate": 0.3023255813953488,
+              "total_difference": -7035,
+              "mean_difference": -163.6046511627907,
+              "low_play_count": 28,
+              "mean_daily_lift": -12.632539682539683,
+              "paired_mean_gain_vs_balanced": 7.365079365079366,
+              "days_better_than_balanced": 1,
+              "days_tied_with_balanced": 19
+            },
+            "backup": {
+              "days": 4,
+              "count": 7,
+              "positive_count": 3,
+              "positive_rate": 0.42857142857142855,
+              "total_difference": -1390,
+              "mean_difference": -198.57142857142858,
+              "low_play_count": 4,
+              "mean_daily_lift": 184.30416666666665,
+              "paired_mean_gain_vs_balanced": -15.666666666666671,
+              "days_better_than_balanced": 1,
+              "days_tied_with_balanced": 2
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 21,
+              "count": 43,
+              "positive_count": 13,
+              "positive_rate": 0.3023255813953488,
+              "total_difference": -7499,
+              "mean_difference": -174.3953488372093,
+              "low_play_count": 28,
+              "mean_daily_lift": -19.99761904761905,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 21
+            },
+            "backup": {
+              "days": 4,
+              "count": 7,
+              "positive_count": 3,
+              "positive_rate": 0.42857142857142855,
+              "total_difference": -926,
+              "mean_difference": -132.28571428571428,
+              "low_play_count": 4,
+              "mean_daily_lift": 199.9708333333333,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 4
+            }
+          }
+        }
+      }
+    },
+    "myj6": {
+      "excluded": {
+        "insufficient_history": 3,
+        "incomplete_outcomes": 1
+      },
+      "evaluated_dates": [
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "periods": {
+        "all": {
+          "balanced": {
+            "primary": {
+              "days": 55,
+              "count": 165,
+              "positive_count": 83,
+              "positive_rate": 0.503030303030303,
+              "total_difference": 9541,
+              "mean_difference": 57.82424242424243,
+              "low_play_count": 16,
+              "mean_daily_lift": 129.45875122127555,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 55
+            },
+            "backup": {
+              "days": 55,
+              "count": 385,
+              "positive_count": 158,
+              "positive_rate": 0.4103896103896104,
+              "total_difference": -24907,
+              "mean_difference": -64.69350649350649,
+              "low_play_count": 53,
+              "mean_daily_lift": 6.941002303526625,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 55
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 55,
+              "count": 165,
+              "positive_count": 79,
+              "positive_rate": 0.47878787878787876,
+              "total_difference": 8384,
+              "mean_difference": 50.81212121212121,
+              "low_play_count": 16,
+              "mean_daily_lift": 122.44663000915435,
+              "paired_mean_gain_vs_balanced": -7.012121212121207,
+              "days_better_than_balanced": 15,
+              "days_tied_with_balanced": 26
+            },
+            "backup": {
+              "days": 55,
+              "count": 385,
+              "positive_count": 169,
+              "positive_rate": 0.43896103896103894,
+              "total_difference": -11664,
+              "mean_difference": -30.296103896103897,
+              "low_play_count": 47,
+              "mean_daily_lift": 41.33840490092925,
+              "paired_mean_gain_vs_balanced": 34.3974025974026,
+              "days_better_than_balanced": 29,
+              "days_tied_with_balanced": 4
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 55,
+              "count": 165,
+              "positive_count": 69,
+              "positive_rate": 0.41818181818181815,
+              "total_difference": -24310,
+              "mean_difference": -147.33333333333334,
+              "low_play_count": 34,
+              "mean_daily_lift": -75.6988245363002,
+              "paired_mean_gain_vs_balanced": -205.15757575757576,
+              "days_better_than_balanced": 22,
+              "days_tied_with_balanced": 4
+            },
+            "backup": {
+              "days": 55,
+              "count": 385,
+              "positive_count": 169,
+              "positive_rate": 0.43896103896103894,
+              "total_difference": -15095,
+              "mean_difference": -39.20779220779221,
+              "low_play_count": 55,
+              "mean_daily_lift": 32.42671658924094,
+              "paired_mean_gain_vs_balanced": 25.48571428571428,
+              "days_better_than_balanced": 29,
+              "days_tied_with_balanced": 0
+            }
+          }
+        },
+        "earlier": {
+          "balanced": {
+            "primary": {
+              "days": 26,
+              "count": 78,
+              "positive_count": 37,
+              "positive_rate": 0.47435897435897434,
+              "total_difference": -1665,
+              "mean_difference": -21.346153846153847,
+              "low_play_count": 7,
+              "mean_daily_lift": 27.895536580394808,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 26
+            },
+            "backup": {
+              "days": 26,
+              "count": 182,
+              "positive_count": 70,
+              "positive_rate": 0.38461538461538464,
+              "total_difference": -22542,
+              "mean_difference": -123.85714285714286,
+              "low_play_count": 19,
+              "mean_daily_lift": -74.61545243059426,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 26
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 26,
+              "count": 78,
+              "positive_count": 36,
+              "positive_rate": 0.46153846153846156,
+              "total_difference": -1710,
+              "mean_difference": -21.923076923076923,
+              "low_play_count": 6,
+              "mean_daily_lift": 27.318613503471713,
+              "paired_mean_gain_vs_balanced": -0.5769230769230682,
+              "days_better_than_balanced": 5,
+              "days_tied_with_balanced": 17
+            },
+            "backup": {
+              "days": 26,
+              "count": 182,
+              "positive_count": 75,
+              "positive_rate": 0.41208791208791207,
+              "total_difference": -20415,
+              "mean_difference": -112.17032967032966,
+              "low_play_count": 19,
+              "mean_daily_lift": -62.92863924378104,
+              "paired_mean_gain_vs_balanced": 11.686813186813195,
+              "days_better_than_balanced": 12,
+              "days_tied_with_balanced": 4
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 26,
+              "count": 78,
+              "positive_count": 35,
+              "positive_rate": 0.44871794871794873,
+              "total_difference": -8845,
+              "mean_difference": -113.3974358974359,
+              "low_play_count": 15,
+              "mean_daily_lift": -64.1557454708873,
+              "paired_mean_gain_vs_balanced": -92.05128205128206,
+              "days_better_than_balanced": 13,
+              "days_tied_with_balanced": 3
+            },
+            "backup": {
+              "days": 26,
+              "count": 182,
+              "positive_count": 73,
+              "positive_rate": 0.4010989010989011,
+              "total_difference": -24212,
+              "mean_difference": -133.03296703296704,
+              "low_play_count": 19,
+              "mean_daily_lift": -83.7912766064184,
+              "paired_mean_gain_vs_balanced": -9.175824175824172,
+              "days_better_than_balanced": 12,
+              "days_tied_with_balanced": 0
+            }
+          }
+        },
+        "recent_30": {
+          "balanced": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 46,
+              "positive_rate": 0.5287356321839081,
+              "total_difference": 11206,
+              "mean_difference": 128.80459770114942,
+              "low_play_count": 9,
+              "mean_daily_lift": 220.51542641654797,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 88,
+              "positive_rate": 0.43349753694581283,
+              "total_difference": -2365,
+              "mean_difference": -11.650246305418719,
+              "low_play_count": 34,
+              "mean_daily_lift": 80.06058240997984,
+              "paired_mean_gain_vs_balanced": 0.0,
+              "days_better_than_balanced": 0,
+              "days_tied_with_balanced": 29
+            }
+          },
+          "dip": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 43,
+              "positive_rate": 0.4942528735632184,
+              "total_difference": 10094,
+              "mean_difference": 116.02298850574712,
+              "low_play_count": 10,
+              "mean_daily_lift": 207.7338172211457,
+              "paired_mean_gain_vs_balanced": -12.781609195402298,
+              "days_better_than_balanced": 10,
+              "days_tied_with_balanced": 9
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 94,
+              "positive_rate": 0.4630541871921182,
+              "total_difference": 8751,
+              "mean_difference": 43.108374384236456,
+              "low_play_count": 28,
+              "mean_daily_lift": 134.81920309963502,
+              "paired_mean_gain_vs_balanced": 54.75862068965518,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 0
+            }
+          },
+          "rb": {
+            "primary": {
+              "days": 29,
+              "count": 87,
+              "positive_count": 34,
+              "positive_rate": 0.39080459770114945,
+              "total_difference": -15465,
+              "mean_difference": -177.75862068965517,
+              "low_play_count": 19,
+              "mean_daily_lift": -86.0477919742566,
+              "paired_mean_gain_vs_balanced": -306.5632183908046,
+              "days_better_than_balanced": 9,
+              "days_tied_with_balanced": 1
+            },
+            "backup": {
+              "days": 29,
+              "count": 203,
+              "positive_count": 96,
+              "positive_rate": 0.4729064039408867,
+              "total_difference": 9117,
+              "mean_difference": 44.91133004926108,
+              "low_play_count": 36,
+              "mean_daily_lift": 136.62215876465964,
+              "paired_mean_gain_vs_balanced": 56.561576354679794,
+              "days_better_than_balanced": 17,
+              "days_tied_with_balanced": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-25T20:37:57.944518+00:00",
+  "updated_at": "2026-12-25T21:57:01.344504+00:00",
   "sources": {
     "min-repo": {
       "ok": true,
       "status": 200,
-      "checked_at": "2026-12-25T20:37:57.944518+00:00"
+      "checked_at": "2026-12-25T21:57:01.344504+00:00"
     },
     "ana-slo": {
       "ok": false,
       "status": 403,
-      "checked_at": "2026-12-25T20:37:57.944518+00:00"
+      "checked_at": "2026-12-25T21:57:01.344504+00:00"
     },
     "d-delta": {
       "ok": false,
       "status": 403,
-      "checked_at": "2026-12-25T20:37:57.944518+00:00"
+      "checked_at": "2026-12-25T21:57:01.344504+00:00"
     }
   },
   "layout": {
@@ -144830,16 +144830,45 @@
   ],
   "machine_collection": {
     "status": "error",
-    "attempted_at": "2026-12-25T20:37:59.491670+00:00",
+    "attempted_at": "2026-12-25T21:57:04.052426+00:00",
     "models": {},
     "backfill_only": false,
+    "history_window": {
+      "days": 90,
+      "discovered_report_days": 90,
+      "earliest_discovered": "2026-09-27",
+      "latest_discovered": "2026-12-25",
+      "note": "Discovered reports are not proof of complete machine results"
+    },
+    "report_date": "2026-12-25",
+    "report_url": "https://min-repo.com/3549523/",
     "diagnostic": {
-      "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
+      "url": "https://min-repo.com/3549523/",
       "title": "",
       "body_excerpt": "",
-      "request_failures": [],
+      "request_failures": [
+        {
+          "url": "https://www.google-analytics.com/g/collect",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://pagead2.googlesyndication.com/pagead/ping",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "https://pagead2.googlesyndication.com/pagead/ping",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
       "javascript_errors": [],
-      "console_errors": [],
+      "console_errors": [
+        "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=64663358481&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=0ea7b2f9-e243-4955-9382-d920d46110ae&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
       "document": {
         "bytes": 0,
         "script_count": 0,
@@ -144852,7 +144881,11 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
+          "url": "https://min-repo.com/3549523/",
+          "status": 200
+        },
+        {
+          "url": "https://min-repo.com/3549523/",
           "status": 200
         }
       ]
@@ -144864,7 +144897,7 @@
   "forecast": {
     "version": "experimental-v1",
     "date": "2026-12-26",
-    "created_at": "2026-12-26T06:34:01.509788+09:00",
+    "created_at": "2026-12-25T21:58:41.422581+00:00",
     "kind": "prospective",
     "policy": {
       "min_history_days": 3,

@@ -287,8 +287,16 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
             text = await page.locator("body").inner_text()
             if CHALLENGE.search(text):
                 raise PermissionError("Verification/access restriction; collection stopped")
-            try:
+            async def wait_ready(body):
+                # A zero-byte document has no scripts to populate its DOM.
+                if response and response.status == 200 and not body and not (await page.locator('body').inner_text()).strip():
+                    await asyncio.sleep(max(5, policy.crawl_delay(AGENT) or 0))
+                    if not (await page.locator('body').inner_text()).strip():
+                        raise BrowserTimeout('Empty HTTP 200 document: no report content')
                 await page.wait_for_function(condition, timeout=45000)
+
+            try:
+                await wait_ready(raw_document)
             except BrowserTimeout:
                 # A blank document is not evidence of bot detection. One ordinary
                 # reload is allowed; never loop, change identity, or solve checks.
@@ -300,7 +308,11 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                     if CHALLENGE.search(text):
                         raise PermissionError('Verification/access restriction; collection stopped')
                     try:
-                        await page.wait_for_function(condition, timeout=45000)
+                        if not public_url(page.url) or not policy.can_fetch(AGENT, page.url):
+                            raise PermissionError('Reload left approved source')
+                        reload_body = await response.text() if response else ''
+                        document_info['reload_bytes'] = len(reload_body.encode())
+                        await wait_ready(reload_body)
                         if CHALLENGE.search(await page.locator('body').inner_text()):
                             raise PermissionError('Verification/access restriction; collection stopped')
                         return await asyncio.sleep(max(1, policy.crawl_delay(AGENT) or 0))
@@ -313,6 +325,8 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                                          'console_errors': console_errors[-5:],
                                          'document': document_info,
                                          'site_responses': site_responses[-10:]}
+                if document_info.get('reload_bytes') == 0 and not raw_document:
+                    raise BrowserTimeout('Empty document before and after reload: ' + page.url.split('?')[0])
                 raise
             text = await page.locator("body").inner_text()
             if CHALLENGE.search(text):
@@ -391,7 +405,7 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
             for past_day, past_report in ordered_backfill(historical_reports, checkpoint, today, priorities):
                 needed = backfill_models(config, past_day, existing)
                 priority_models = set(priorities.get(str(past_day), ()))
-                needed.sort(key=lambda model: model['model_id'] not in priority_models)
+                needed.sort(key=lambda model: (model['model_id'] not in priority_models, model['model_id'] != 'myj6'))
                 if not needed:
                     results['backfill'][str(past_day)] = {'status': 'cached'}
                     continue
@@ -402,6 +416,7 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                     results['backfill'][str(past_day)] = {'status': 'deferred'}
                     continue
                 attempted_days += 1
+                previous_diagnostic = results.get('diagnostic')
                 checkpoint[str(past_day)]={'status':'attempting','attempted_on':str(today)}
                 try:
                     await visit(SOURCES['min-repo'], "() => document.querySelector('h1') && Array.from(document.querySelectorAll('a')).some(a => /\\/\\d+\\/$/.test(a.pathname))")
@@ -434,6 +449,10 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                 except (ValueError, BrowserTimeout) as error:
                     results['backfill'][str(past_day)] = {'status': 'error', 'reason': str(error)}
                     checkpoint[str(past_day)]={'status':'error','attempted_on':str(today),'reason':str(error)}
+                    if results.get('diagnostic') is not previous_diagnostic:
+                        results['backfill'][str(past_day)]['diagnostic'] = results['diagnostic']
+                    if persist:
+                        persist()
                     # Ordinary parse/time-out failure is not an access block.
                     # Continue only within the two-day budget; PermissionError stops above.
         finally:

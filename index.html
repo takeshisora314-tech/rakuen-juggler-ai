@@ -155,8 +155,9 @@ function predictionResultHTML(e, modelId) {
     const available=group.filter(r=>r.status==='available' && r.actual && Number.isFinite(r.actual.difference));
     if(available.length!==group.length) html+=`<p>実績待ち：${available.length}/${group.length}台取得。集計は全候補の実績がそろってから表示します。</p>`;
     else {
+      const positive=available.filter(r=>r.actual.difference>0).length;
       const total=available.reduce((sum,r)=>sum+r.actual.difference,0);
-      html+=`<p>的中率（プラス率） ${hitRate(group)}<br>合計差枚 ${total.toLocaleString('ja-JP')}枚／平均差枚 ${Math.round(total/group.length).toLocaleString('ja-JP')}枚</p>`;
+      html+=`<p>プラス率 ${Math.round(positive/group.length*100)}％（${positive}/${group.length}台）<br>合計差枚 ${total.toLocaleString('ja-JP')}枚／平均差枚 ${Math.round(total/group.length).toLocaleString('ja-JP')}枚</p>`;
     }
     for(const r of group) {
     html+=`<div class="row"><div class="no">予想${safe(r.rank)}位<br>${safe(r.number)}番</div><div class="small">`;

@@ -301,7 +301,17 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                 # A blank document is not evidence of bot detection. One ordinary
                 # reload is allowed; never loop, change identity, or solve checks.
                 if not (await page.locator('body').inner_text()).strip():
-                    response = await page.reload(wait_until='domcontentloaded', timeout=60000)
+                    if from_link and response and response.status == 200 and not raw_document:
+                        # Revisit the original visible link, not a cached blank detail page.
+                        parent_response = await page.go_back(wait_until='domcontentloaded', timeout=60000)
+                        if (parent_response and parent_response.status >= 400) or not public_url(page.url) or not policy.can_fetch(AGENT, page.url):
+                            raise PermissionError('Invalid report parent')
+                        if CHALLENGE.search(await page.locator('body').inner_text()):
+                            raise PermissionError('Verification/access restriction; collection stopped')
+                        await asyncio.sleep(max(1, policy.crawl_delay(AGENT) or 0))
+                        response = await follow_public_link(page, url)
+                    else:
+                        response = await page.reload(wait_until='domcontentloaded', timeout=60000)
                     if response and response.status >= 400:
                         raise PermissionError(f'HTTP {response.status}; collection stopped')
                     text = await page.locator('body').inner_text()
@@ -485,6 +495,40 @@ def save_collection_progress(base, result, today, incoming):
     write_json(data_path, data)
 
 
+def recover_recent_archives(base, config, data, today):
+    """Restore only absent, verified keys from the last seven closed days."""
+    existing = data.get('machine_records', [])
+    known = {(r['date'], r['model_id'], r['number']) for r in existing}
+    additions = []
+    for offset in range(1, 8):
+        day = str(today - timedelta(days=offset))
+        for model in layout_on(config, day):
+            mid = model['model_id']
+            path = base/'history'/'machines'/day/(mid+'.json')
+            if not path.is_file():
+                continue
+            try:
+                rows = json.loads(path.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(rows, list) or not all(
+                isinstance(r, dict) and r.get('date') == day and r.get('model_id') == mid
+                and r.get('source') == 'min-repo' and isinstance(r.get('source_url'), str)
+                and re.fullmatch(r'https://min-repo\.com/\d+/\?kishu=[^&#\s]+', r['source_url'])
+                and valid_measurement(r) and r['number'] in model['numbers'] for r in rows
+            ):
+                continue
+            if len({r['number'] for r in rows}) != len(rows):
+                continue
+            additions.extend(r for r in rows if (day, mid, r['number']) not in known)
+    if additions:
+        data['machine_records'] = merge_records(existing, additions)
+        data['machine_results_available'] = True
+        data['history_coverage'] = history_coverage(config, data['machine_records'], today)
+        write_json(base/'data.json', data)
+    return len(additions)
+
+
 def run(base=BASE, backfill_only=False):
     data_path = base / "data.json"
     data = json.loads(data_path.read_text(encoding="utf-8"))
@@ -494,7 +538,8 @@ def run(base=BASE, backfill_only=False):
     now = datetime.now(timezone.utc)
     local = now.astimezone(ZoneInfo(config["timezone"]))
     today = local.date()
-    result = {"attempted_at": now.isoformat(), "records": [], "models": {},
+    restored = recover_recent_archives(base, config, data, today)
+    result = {"restored_archive_rows": restored, "attempted_at": now.isoformat(), "records": [], "models": {},
               'backfill_only':backfill_only,
               'checkpoint':dict(data.get('backfill_checkpoint',{}))}
     if backfill_only:

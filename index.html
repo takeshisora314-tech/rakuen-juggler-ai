@@ -173,6 +173,42 @@ function predictionResultHTML(e, modelId) {
   }
   return html+'</details>';
 }
+function hitHistoryHTML(evaluation, id, end) {
+  const days=new Map();
+  function add(date, values) {
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date) && date<=end && Array.isArray(values) &&
+       values.length && values.length<=10 && values.every(Number.isFinite)) days.set(date,values);
+  }
+  for(const [date,models] of Object.entries(evaluation?.older_outcomes || {})) add(date,models?.[id]);
+  for(const e of evaluation?.prospective || []) {
+    const m=e.models?.[id];
+    if(e.kind!=='prospective' || m?.status!=='complete') continue;
+    const rows=m.prediction_results;
+    if(rows?.length) {
+      const ranked=rows.slice().sort((a,b)=>a.rank-b.rank).slice(0,10);
+      if(ranked.every((r,i)=>r.rank===i+1 && r.status==='available'))
+        add(e.date,ranked.map(r=>r.actual?.difference));
+    } else {
+      add(e.date,m.strategies?.[m.selected_strategy]?.results?.slice(0,3).map(r=>r.difference));
+    }
+  }
+  if(!days.size) return '';
+  const dates=[...days.keys()].sort();
+  let html='<h4>期間別の的中率</h4><p class="small">'+safe(dates[0])+' 〜 '+safe(end)+'（日本時間）<br>照合済みの朝予想のみ。日数は集計できた日数です。</p>';
+  const cell='style="padding:8px 1px;text-align:center;border-bottom:1px solid #8885"';
+  html+='<table style="width:100%;font-size:14px;border-collapse:collapse"><thead><tr>'+['期間','1〜3位','4〜10位','上位全体'].map(v=>'<th '+cell+'>'+v+'</th>').join('')+'</tr></thead><tbody>';
+  for(const span of [7,30,0]) {
+    const start=span?new Date(Date.parse(end+'T00:00:00Z')-(span-1)*86400000).toISOString().slice(0,10):dates[0];
+    const list=dates.filter(d=>d>=start).map(d=>days.get(d));
+    html+='<tr><th scope="row" '+cell+'>'+(span?span+'日':'全期間')+'<br><small>'+list.length+'日分</small></th>';
+    for(const [a,b] of [[0,3],[3,10],[0,10]]) {
+      const v=list.flatMap(nums=>nums.slice(a,b)), n=v.filter(x=>x>0).length;
+      html+='<td '+cell+'>'+(v.length?'<b>'+(100*n/v.length).toFixed(1)+'%</b><br><small>'+n+'/'+v.length+'台</small>':'—')+'</td>';
+    }
+    html+='</tr>';
+  }
+  return html+'</tbody></table><p class="small">上位全体は最大10台。順位の記録がある台だけを集計し、対象なしは「—」で表示します。</p>';
+}
 function drawForecast(model) {
   const panel = document.getElementById('forecast-panel');
   const evaluationPanel = document.getElementById('evaluation-panel');
@@ -216,6 +252,7 @@ function drawForecast(model) {
   const pending = (DATA?.evaluation?.prospective || []).filter(e=>e.models?.[model.id]?.status==='pending_results');
   const replay = (DATA?.evaluation?.retrospective || []).filter(e=>e.models?.[model.id]?.status==='complete');
   let evaluationHTML = `<h3>自動答え合わせ · ${safe(model.name)}</h3><p class="small">事前保存分：評価完了${actual.length}日／公開待ち${pending.length}日。的中率は差枚がプラスの台数を予想台数で割った割合です。差枚0枚は的中に含めません。設定の的中率は算出できません。</p>`;
+  evaluationHTML += hitHistoryHTML(DATA?.evaluation,model.id,expectedAnswerDay());
   for (const e of actual.slice(-5).reverse()) {
     const result = e.models[model.id]; const s = result.strategies[result.selected_strategy];
     evaluationHTML += `<p class="small">${safe(e.date)}：プラス${safe(s.positive_count)}/${safe(s.count)}台 · 平均差枚${safe(s.mean_difference)}枚 · 同条件全台平均との差${safe(s.lift_vs_eligible_mean)}枚（3,000G未満${safe(s.low_play_count)}台）</p>`;

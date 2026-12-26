@@ -259395,7 +259395,7 @@
     },
     "2026-11-10": {
       "status": "error",
-      "attempted_on": "2026-12-25",
+      "attempted_on": "2026-12-26",
       "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
     },
     "2026-11-13": {
@@ -259423,14 +259423,38 @@
       "status": "error",
       "attempted_on": "2026-12-26",
       "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
+    },
+    "2026-12-25": {
+      "status": "error",
+      "attempted_on": "2026-12-26",
+      "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
     }
   },
   "history_backfill": {
     "status": "partial",
-    "attempted_at": "2026-12-25T16:47:07.109493+00:00",
+    "attempted_at": "2026-12-26T06:31:43.900770+00:00",
     "models": {},
     "backfill_only": true,
-    "priority_backfill": {},
+    "priority_backfill": {
+      "2026-12-24": [
+        "funky2",
+        "girls",
+        "gogo3",
+        "happy8",
+        "mr",
+        "myj6",
+        "neoim"
+      ],
+      "2026-12-25": [
+        "funky2",
+        "girls",
+        "gogo3",
+        "happy8",
+        "mr",
+        "myj6",
+        "neoim"
+      ]
+    },
     "history_window": {
       "days": 90,
       "discovered_report_days": 90,
@@ -259441,9 +259465,12 @@
     "report_date": "2026-12-25",
     "report_url": "https://min-repo.com/3549523/",
     "backfill": {
-      "2026-12-24": {
+      "2026-12-25": {
         "status": "error",
         "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
+      },
+      "2026-12-24": {
+        "status": "cooldown"
       },
       "2026-12-23": {
         "status": "cached"
@@ -259629,11 +259656,11 @@
         "status": "cached"
       },
       "2026-11-13": {
-        "status": "error",
-        "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
+        "status": "cooldown"
       },
       "2026-11-10": {
-        "status": "deferred"
+        "status": "error",
+        "reason": "Page.wait_for_function: Timeout 45000ms exceeded."
       },
       "2026-10-26": {
         "status": "deferred"
@@ -259712,21 +259739,21 @@
       }
     },
     "diagnostic": {
-      "url": "https://min-repo.com/3468642/",
+      "url": "https://min-repo.com/3462537/",
       "title": "",
       "body_excerpt": "",
       "request_failures": [
         {
-          "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
+          "url": "https://pagead2.googlesyndication.com/pagead/ping",
           "error": "net::ERR_ABORTED"
         },
         {
-          "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
-          "error": "net::ERR_ABORTED"
+          "url": "https://api.rlcdn.com/api/identity/envelope",
+          "error": "net::ERR_FAILED"
         },
         {
-          "url": "https://securepubads.g.doubleclick.net/pcs/view",
-          "error": "net::ERR_ABORTED"
+          "url": "https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2",
+          "error": "net::ERR_FAILED"
         },
         {
           "url": "https://securepubads.g.doubleclick.net/pcs/view",
@@ -259740,9 +259767,9 @@
       "javascript_errors": [],
       "console_errors": [
         "Failed to load resource: net::ERR_FAILED",
-        "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=11352287227&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=045fdcb5-1f7e-438c-a625-f9247f82efd8&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
-        "Failed to load resource: net::ERR_FAILED",
         "Access to fetch at 'https://api.rlcdn.com/api/identity/envelope?pid=13310' from origin 'https://min-repo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=75985408610&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=bb1633a8-5a1e-4899-b049-3c840a37838e&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "document": {
@@ -259761,11 +259788,11 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3547843/",
+          "url": "https://min-repo.com/3549523/",
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3547843/",
+          "url": "https://min-repo.com/3549523/",
           "status": 200
         },
         {
@@ -259773,11 +259800,11 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3468642/",
+          "url": "https://min-repo.com/3462537/",
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3468642/",
+          "url": "https://min-repo.com/3462537/",
           "status": 200
         }
       ]
@@ -260449,5 +260476,24 @@
     ],
     "note": "Numeric completeness against configured layouts only; missing does not imply closure or no source report."
   },
-  "priority_backfill": {}
+  "priority_backfill": {
+    "2026-12-24": [
+      "funky2",
+      "girls",
+      "gogo3",
+      "happy8",
+      "mr",
+      "myj6",
+      "neoim"
+    ],
+    "2026-12-25": [
+      "funky2",
+      "girls",
+      "gogo3",
+      "happy8",
+      "mr",
+      "myj6",
+      "neoim"
+    ]
+  }
 }

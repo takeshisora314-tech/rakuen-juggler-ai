@@ -131,7 +131,22 @@ function predictionResultHTML(e, modelId) {
   const m=e.models?.[modelId];
   if(!m) return '';
   const rows=m.prediction_results || (m.strategies?.[m.selected_strategy]?.results || []).map((r,i)=>({rank:i+1,number:r.number,status:'available',actual:r}));
-  let html=`<details class="small"><summary>${safe(e.date)} 朝の予想順位と当日の実績</summary><p>朝に保存した順位・台番に、同じ営業日・機種・台番の実績を照合します。結果で順位を並べ替えません。プラス・マイナスは設定的中の判定ではありません。</p>`;
+  const hitRate = group => {
+    if (!group.length) return '対象なし';
+    if (!group.every(r=>r.status==='available' && Number.isFinite(r.actual?.difference))) return '実績待ち';
+    const hits=group.filter(r=>r.actual.difference>0).length;
+    return (100*hits/group.length).toFixed(1)+'％（'+hits+'/'+group.length+'台）';
+  };
+  const top=rows.filter(r=>r.rank>=1 && r.rank<=10);
+  let html='';
+  if(top.length){
+    const main=top.filter(r=>r.rank<=3), extra=top.filter(r=>r.rank>=4);
+    html+='<div style="padding:10px 12px;border:1px solid currentColor;border-radius:12px;line-height:1.7;margin:10px 0"><b>'+safe(e.date)+' 的中率</b>';
+    if(main.length) html+='<br>本命 1〜3位　<strong>'+hitRate(main)+'</strong>';
+    if(extra.length) html+='<br>追加 4〜10位　'+hitRate(extra)+'<br>上位全体（最大10台）　'+hitRate(top);
+    html+='</div>';
+  }
+  html+=`<details class="small"><summary>${safe(e.date)} 朝の予想順位と当日の実績</summary><p>朝に保存した順位・台番に、同じ営業日・機種・台番の実績を照合します。結果で順位を並べ替えません。プラス・マイナスは設定的中の判定ではありません。</p>`;
   if(!rows.length) html+='<p>この記録には予想台別の照合一覧がありません。未取得を0として表示しません。</p>';
   const groups=[['本命：1〜3位',rows.filter(r=>r.rank>=1 && r.rank<=3)],['追加候補：4〜10位',rows.filter(r=>r.rank>=4 && r.rank<=10)]];
   for(const [label,group] of groups) {
@@ -140,9 +155,8 @@ function predictionResultHTML(e, modelId) {
     const available=group.filter(r=>r.status==='available' && r.actual && Number.isFinite(r.actual.difference));
     if(available.length!==group.length) html+=`<p>実績待ち：${available.length}/${group.length}台取得。集計は全候補の実績がそろってから表示します。</p>`;
     else {
-      const positive=available.filter(r=>r.actual.difference>0).length;
       const total=available.reduce((sum,r)=>sum+r.actual.difference,0);
-      html+=`<p>プラス率 ${Math.round(positive/group.length*100)}％（${positive}/${group.length}台）<br>合計差枚 ${total.toLocaleString('ja-JP')}枚／平均差枚 ${Math.round(total/group.length).toLocaleString('ja-JP')}枚</p>`;
+      html+=`<p>的中率（プラス率） ${hitRate(group)}<br>合計差枚 ${total.toLocaleString('ja-JP')}枚／平均差枚 ${Math.round(total/group.length).toLocaleString('ja-JP')}枚</p>`;
     }
     for(const r of group) {
     html+=`<div class="row"><div class="no">予想${safe(r.rank)}位<br>${safe(r.number)}番</div><div class="small">`;
@@ -200,7 +214,7 @@ function drawForecast(model) {
   const actual = (DATA?.evaluation?.prospective || []).filter(e=>e.models?.[model.id]?.status==='complete');
   const pending = (DATA?.evaluation?.prospective || []).filter(e=>e.models?.[model.id]?.status==='pending_results');
   const replay = (DATA?.evaluation?.retrospective || []).filter(e=>e.models?.[model.id]?.status==='complete');
-  let evaluationHTML = `<h3>自動答え合わせ · ${safe(model.name)}</h3><p class="small">事前保存分：評価完了${actual.length}日／公開待ち${pending.length}日。実際の設定は不明なので、公開差枚・BB・RB等で成績を記録します。</p>`;
+  let evaluationHTML = `<h3>自動答え合わせ · ${safe(model.name)}</h3><p class="small">事前保存分：評価完了${actual.length}日／公開待ち${pending.length}日。的中率は差枚がプラスの台数を予想台数で割った割合です。差枚0枚は的中に含めません。設定の的中率は算出できません。</p>`;
   for (const e of actual.slice(-5).reverse()) {
     const result = e.models[model.id]; const s = result.strategies[result.selected_strategy];
     evaluationHTML += `<p class="small">${safe(e.date)}：プラス${safe(s.positive_count)}/${safe(s.count)}台 · 平均差枚${safe(s.mean_difference)}枚 · 同条件全台平均との差${safe(s.lift_vs_eligible_mean)}枚（3,000G未満${safe(s.low_play_count)}台）</p>`;
@@ -247,7 +261,18 @@ function drawAnswers() {
   const names = Object.fromEntries((CONFIG?.models || []).map(m=>[m.id,m.name]));
   const states = {complete:'照合済み',pending_results:'実績待ち',no_prediction:'予想なし'};
   html += '<details class="small"><summary>機種ごとの状態</summary>';
-  for (const [id, model] of Object.entries(s.models || {})) html += `<p>${safe(names[id] || id)}：${safe(states[model.status] || '未確認')}</p>`;
+  const day=(DATA?.evaluation?.prospective || []).find(e=>e.date===s.date && e.version===s.policy_version);
+  for (const [id, model] of Object.entries(s.models || {})) {
+    const item=day?.models?.[id];
+    const summary=item?.strategies?.[item.selected_strategy];
+    let rate='';
+    if(model.status==='complete' && item?.status==='complete' && Number.isInteger(summary?.count)
+        && summary.count>0 && summary.count<=3 && Number.isInteger(summary.positive_count)
+        && summary.positive_count>=0 && summary.positive_count<=summary.count) {
+      rate='<br>本命の的中率（差枚プラス） '+(100*summary.positive_count/summary.count).toFixed(1)+'％（'+summary.positive_count+'/'+summary.count+'台）';
+    }
+    html+='<p>'+safe(names[id] || id)+'：'+safe(states[model.status] || '未確認')+rate+'</p>';
+  }
   panel.innerHTML = html + '</details><p class="small">23:30に照合し、未公開分は翌朝の取得後に再確認します。実行遅延あり。予想なしを外れ、未取得を実績0には数えません。</p>';
 }
 function drawResearch(model) {

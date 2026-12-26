@@ -251,6 +251,33 @@ def morning_input_readiness(config, records, target_day):
     return {'previous_date':previous,'ready':not waiting,'waiting_models':waiting,'models':models}
 
 
+def older_outcomes(evaluations):
+    """Keep only ranked differences for days outside the detailed display window."""
+    out = {}
+    for day in evaluations:
+        if day.get('kind') != 'prospective':
+            continue
+        models = {}
+        for mid, item in day['models'].items():
+            if item.get('status') != 'complete':
+                continue
+            rows = item.get('prediction_results')
+            if not rows:
+                chosen = item.get('strategies', {}).get(item.get('selected_strategy'), {})
+                values = [r.get('difference') for r in chosen.get('results', [])[:3]]
+            else:
+                ranked = sorted(rows, key=lambda r: r['rank'])[:10]
+                if any(r['rank'] != i or r.get('status') != 'available'
+                       for i, r in enumerate(ranked, 1)):
+                    continue
+                values = [(r.get('actual') or {}).get('difference') for r in ranked]
+            if values and all(integer(v) for v in values):
+                models[mid] = values
+        if models:
+            out[day['date']] = models
+    return out
+
+
 def run(base=BASE, now=None):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -355,6 +382,7 @@ def run(base=BASE, now=None):
             replay.append(result)
     data['forecast'] = forecast
     data['evaluation'] = {'policy_version': VERSION,
+                          'older_outcomes': older_outcomes(evaluations[:-60]),
                           'prospective': evaluations[-60:], 'retrospective': replay,
                           'note': 'Positive difference is an outcome proxy, not proof of a high setting.'}
     write_json(base/'data.json', data)

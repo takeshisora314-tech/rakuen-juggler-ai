@@ -434,6 +434,36 @@ async function fetchJSON(path) {
     return await response.json();
   } finally {if(timeout!==null) clearTimeout(timeout);}
 }
+async function refreshPendingEvaluations(data, read=fetchJSON) {
+  const days=data?.evaluation?.prospective;
+  if(!Array.isArray(days)) return false;
+  const pending=days.filter(e=>e?.kind==='prospective' && e.status==='pending' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.snapshot_id).slice(-5);
+  const changes=await Promise.all(pending.map(async old=>{
+    try {
+      const next=await read('history/evaluations/'+old.date+'.json');
+      if(next.status!=='complete' || next.snapshot_id!==old.snapshot_id || next.date!==old.date ||
+         next.kind!==old.kind || next.version!==old.version || !next.models) return false;
+      for(const [id,m] of Object.entries(old.models)){
+        const n=next.models[id];
+        if(m.status==='no_prediction' && n?.status==='no_prediction') continue;
+        if(n?.status!=='complete' || n.selected_strategy!==m.selected_strategy ||
+           !n.strategies?.[n.selected_strategy] || !m.prediction_results?.length ||
+           n.prediction_results?.length!==m.prediction_results.length) return false;
+        if(!m.prediction_results.every((r,i)=>{
+          const v=n.prediction_results[i];
+          return v.rank===r.rank && v.number===r.number && v.score===r.score &&
+            v.status==='available' && Number.isFinite(v.actual?.difference);
+        })) return false;
+      }
+      const index=days.indexOf(old);
+      if(index<0) return false;
+      days[index]=next;
+      return true;
+    } catch { return false; }
+  }));
+  return changes.some(Boolean);
+}
 let refreshInFlight=null,lastDataCheck=0;
 function refreshSavedData(force=false) {
   if(refreshInFlight) return refreshInFlight;
@@ -453,6 +483,9 @@ function refreshSavedData(force=false) {
       [PUBLICATION,REPORT,ANSWERS]=results.slice(2).map(result=>result.status==='fulfilled'?result.value:null);
       if(followToday) dateInput.value=todayJST();
       draw(); drawSources(); drawPublication(); drawAnswers();
+      refreshPendingEvaluations(nextData).then(changed=>{
+        if(changed && DATA===nextData){ draw(); drawAnswers(); }
+      });
       const stamp=new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
       status.textContent='表示データの確認：'+stamp+'（日本時間）'+(results.slice(2).some(r=>r.status==='rejected')?'／一部の確認記録は読み込めませんでした。':'');
       return true;

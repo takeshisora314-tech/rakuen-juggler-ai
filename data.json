@@ -260949,7 +260949,7 @@
   "backfill_checkpoint": {
     "2026-10-22": {
       "status": "error",
-      "attempted_on": "2026-12-26",
+      "attempted_on": "2026-12-27",
       "reason": "Empty document before and after reload: https://min-repo.com/3425100/"
     },
     "2026-10-19": {
@@ -260998,7 +260998,7 @@
     },
     "2026-10-26": {
       "status": "error",
-      "attempted_on": "2026-12-26",
+      "attempted_on": "2026-12-27",
       "reason": "Empty document before and after reload: https://min-repo.com/3433404/"
     },
     "2026-10-08": {
@@ -261317,7 +261317,7 @@
   "history_backfill": {
     "status": "partial",
     "restored_archive_rows": 0,
-    "attempted_at": "2026-12-27T06:22:21.749369+00:00",
+    "attempted_at": "2026-12-27T13:51:45.880861+00:00",
     "models": {},
     "backfill_only": true,
     "priority_backfill": {},
@@ -261521,87 +261521,93 @@
         "status": "cached"
       },
       "2026-11-13": {
-        "status": "error",
-        "reason": "Empty document before and after reload: https://min-repo.com/3468642/",
-        "diagnostic": {
-          "url": "https://min-repo.com/3468642/",
-          "title": "",
-          "body_excerpt": "",
-          "request_failures": [
-            {
-              "url": "https://securepubads.g.doubleclick.net/pcs/view",
-              "error": "net::ERR_ABORTED"
-            },
-            {
-              "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
-              "error": "net::ERR_ABORTED"
-            },
-            {
-              "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
-              "error": "net::ERR_ABORTED"
-            },
-            {
-              "url": "https://securepubads.g.doubleclick.net/pcs/view",
-              "error": "net::ERR_ABORTED"
-            },
-            {
-              "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
-              "error": "net::ERR_ABORTED"
-            }
-          ],
-          "javascript_errors": [],
-          "console_errors": [
-            "Failed to load resource: net::ERR_FAILED",
-            "Access to fetch at 'https://api.rlcdn.com/api/identity/envelope?pid=13310' from origin 'https://min-repo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-            "Failed to load resource: net::ERR_FAILED",
-            "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=1498104897&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=0a9c9364-953e-4ea7-a19d-eec84ed8111e&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1&",
-            "Failed to load resource: net::ERR_FAILED"
-          ],
-          "document": {
-            "bytes": 0,
-            "script_count": 0,
-            "ajax_bootstrap": false,
-            "content_type": "text/html; charset=UTF-8",
-            "reload_bytes": 0
-          },
-          "site_responses": [
-            {
-              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
-              "status": 200
-            },
-            {
-              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
-              "status": 200
-            },
-            {
-              "url": "https://min-repo.com/3468642/",
-              "status": 200
-            },
-            {
-              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
-              "status": 200
-            },
-            {
-              "url": "https://min-repo.com/3468642/",
-              "status": 200
-            }
-          ]
-        }
+        "status": "cooldown"
       },
       "2026-11-10": {
+        "status": "cooldown"
+      },
+      "2026-10-26": {
         "status": "error",
-        "reason": "Empty document before and after reload: https://min-repo.com/3462537/",
+        "reason": "Empty document before and after reload: https://min-repo.com/3433404/",
         "diagnostic": {
-          "url": "https://min-repo.com/3462537/",
+          "url": "https://min-repo.com/3433404/",
           "title": "",
           "body_excerpt": "",
           "request_failures": [
             {
-              "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
+              "url": "https://securepubads.g.doubleclick.net/pcs/view",
               "error": "net::ERR_ABORTED"
             },
             {
+              "url": "https://pagead2.googlesyndication.com/pagead/ping",
+              "error": "net::ERR_ABORTED"
+            },
+            {
+              "url": "https://api.rlcdn.com/api/identity/envelope",
+              "error": "net::ERR_FAILED"
+            },
+            {
+              "url": "https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2",
+              "error": "net::ERR_FAILED"
+            },
+            {
+              "url": "https://2e7b4a8f095c0a47a2663d8a2feef12b.safeframe.googlesyndication.com/safeframe/1-0-46/html/container.html",
+              "error": "net::ERR_ABORTED"
+            }
+          ],
+          "javascript_errors": [],
+          "console_errors": [
+            "Failed to load resource: net::ERR_FAILED",
+            "Access to fetch at 'https://api.rlcdn.com/api/identity/envelope?pid=13310' from origin 'https://min-repo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+            "Failed to load resource: net::ERR_FAILED",
+            "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=95656612904&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=355bdcad-f8cf-47a4-bede-d839242eba5b&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
+            "Failed to load resource: net::ERR_FAILED"
+          ],
+          "document": {
+            "bytes": 0,
+            "script_count": 0,
+            "ajax_bootstrap": false,
+            "content_type": "text/html; charset=UTF-8",
+            "reload_bytes": 0
+          },
+          "site_responses": [
+            {
+              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
+              "status": 200
+            },
+            {
+              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
+              "status": 200
+            },
+            {
+              "url": "https://min-repo.com/3433404/",
+              "status": 200
+            },
+            {
+              "url": "https://min-repo.com/tag/%E6%A5%BD%E5%9C%92%E4%B8%8A%E6%96%B0%E5%B1%8B%E5%BA%97/",
+              "status": 200
+            },
+            {
+              "url": "https://min-repo.com/3433404/",
+              "status": 200
+            }
+          ]
+        }
+      },
+      "2026-10-22": {
+        "status": "error",
+        "reason": "Empty document before and after reload: https://min-repo.com/3425100/",
+        "diagnostic": {
+          "url": "https://min-repo.com/3425100/",
+          "title": "",
+          "body_excerpt": "",
+          "request_failures": [
+            {
               "url": "https://securepubads.g.doubleclick.net/pcs/view",
+              "error": "net::ERR_ABORTED"
+            },
+            {
+              "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
               "error": "net::ERR_ABORTED"
             },
             {
@@ -261622,7 +261628,7 @@
             "Failed to load resource: net::ERR_FAILED",
             "Access to fetch at 'https://api.rlcdn.com/api/identity/envelope?pid=13310' from origin 'https://min-repo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
             "Failed to load resource: net::ERR_FAILED",
-            "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=74075966637&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=84515572-80c3-4a19-b6d4-8f5b892434c6&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
+            "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=86082075106&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=16108c57-c693-4e33-a66a-6b958f1e0634&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
             "Failed to load resource: net::ERR_FAILED"
           ],
           "document": {
@@ -261642,7 +261648,7 @@
               "status": 200
             },
             {
-              "url": "https://min-repo.com/3468642/",
+              "url": "https://min-repo.com/3433404/",
               "status": 200
             },
             {
@@ -261650,7 +261656,7 @@
               "status": 200
             },
             {
-              "url": "https://min-repo.com/3468642/",
+              "url": "https://min-repo.com/3433404/",
               "status": 200
             },
             {
@@ -261658,7 +261664,7 @@
               "status": 200
             },
             {
-              "url": "https://min-repo.com/3462537/",
+              "url": "https://min-repo.com/3425100/",
               "status": 200
             },
             {
@@ -261666,17 +261672,11 @@
               "status": 200
             },
             {
-              "url": "https://min-repo.com/3462537/",
+              "url": "https://min-repo.com/3425100/",
               "status": 200
             }
           ]
         }
-      },
-      "2026-10-26": {
-        "status": "deferred"
-      },
-      "2026-10-22": {
-        "status": "deferred"
       },
       "2026-10-19": {
         "status": "cached"
@@ -261746,16 +261746,16 @@
       }
     },
     "diagnostic": {
-      "url": "https://min-repo.com/3462537/",
+      "url": "https://min-repo.com/3425100/",
       "title": "",
       "body_excerpt": "",
       "request_failures": [
         {
-          "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
+          "url": "https://securepubads.g.doubleclick.net/pcs/view",
           "error": "net::ERR_ABORTED"
         },
         {
-          "url": "https://securepubads.g.doubleclick.net/pcs/view",
+          "url": "https://pagead2.googlesyndication.com/pagead/gen_204",
           "error": "net::ERR_ABORTED"
         },
         {
@@ -261776,7 +261776,7 @@
         "Failed to load resource: net::ERR_FAILED",
         "Access to fetch at 'https://api.rlcdn.com/api/identity/envelope?pid=13310' from origin 'https://min-repo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
         "Failed to load resource: net::ERR_FAILED",
-        "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=74075966637&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=84515572-80c3-4a19-b6d4-8f5b892434c6&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
+        "Access to fetch at 'https://aladdin.genieesspv.jp/yie/ld/api/ad_call/v2?zoneid=1599948&cb=86082075106&charset=UTF-8&loc=https%3A%2F%2Fmin-repo.com%2Ftag%2F%25E6%25A5%25BD%25E5%259C%2592%25E4%25B8%258A%25E6%2596%25B0%25E5%25B1%258B%25E5%25BA%2597%2F&ct0=undefined&referer=undefined&topframe=1&cur=JPY&requestid=16108c57-c693-4e33-a66a-6b958f1e0634&ua=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F153.0.8010.12%20Safari%2F537.36&tpaf=1",
         "Failed to load resource: net::ERR_FAILED"
       ],
       "document": {
@@ -261796,7 +261796,7 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3468642/",
+          "url": "https://min-repo.com/3433404/",
           "status": 200
         },
         {
@@ -261804,7 +261804,7 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3468642/",
+          "url": "https://min-repo.com/3433404/",
           "status": 200
         },
         {
@@ -261812,7 +261812,7 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3462537/",
+          "url": "https://min-repo.com/3425100/",
           "status": 200
         },
         {
@@ -261820,7 +261820,7 @@
           "status": 200
         },
         {
-          "url": "https://min-repo.com/3462537/",
+          "url": "https://min-repo.com/3425100/",
           "status": 200
         }
       ]

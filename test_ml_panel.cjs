@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('ml_app.html','utf8');
+const src=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(src);
+const context=vm.createContext({safe:String});
+vm.runInContext(src.slice(src.indexOf('function shadowHTML'),src.indexOf('function drawForecast')),context);
+const report=vm.runInContext('shadowReport',context);
+const model={id:'myj6',name:'マイジャグラー6'};
+const render=day=>context.shadowHTML(model,report,day);
+assert.match(render(report.target),/上位3台/);
+assert.match(render('2000-01-01'),/本日分の試算はありません/);
+assert.doesNotMatch(render('2000-01-01'),/プラス推定/);
+if(report.rankings.myj6)assert.match(render(report.target),/プラス推定/);
+report.rankings.myj6=[];
+assert.match(render(report.target),/不足しています/);
+console.log('ML preview verified');

@@ -1,0 +1,63 @@
+import unittest
+from datetime import date
+from ml_shadow import dataset, predict, event, DAY, normal_picks, evaluate
+from forecast_engine import snapshot_id
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class ShadowTests(unittest.TestCase):
+    def setUp(self):
+        self.target=date(2026,12,28)
+        self.cfg={'models':[dict(id='mr',name='mr',installations=[
+            dict(numbers=list(range(210,216)), **{'from':None,'until':None})])]}
+        self.rows=[dict(date=str(self.target-i*DAY),model_id='mr',number=n,games=4500,
+                        difference=200 if (i+n)%3==0 else -100,bb=15,rb=10)
+                   for i in range(1,96) for n in range(210,216)]
+
+    def test_future_and_window(self):
+        x,y=dataset(self.cfg,self.rows,self.target)
+        self.assertEqual(len(y),90)
+        self.assertNotIn(self.target,y)
+        extra=[dict(self.rows[0],date=str(self.target+i*DAY),difference=9999) for i in (0,1)]
+        self.assertEqual((x,y),dataset(self.cfg,self.rows+extra,self.target))
+        forecasts,count=predict(x,y,self.target)
+        self.assertEqual(count,87*6)
+        self.assertEqual(len(forecasts['mr']),6)
+        self.assertTrue(all(0<=r['probability']<=1 for r in forecasts['mr']))
+        test_day=self.target-10*DAY
+        old=predict(x,y,test_day)
+        for d in y:
+            if d>=test_day:
+                y[d]={k:9000 for k in y[d]}
+        self.assertEqual(old,predict(x,y,test_day))
+
+    def test_partial_and_invalid(self):
+        for rows in (self.rows[1:], [dict(self.rows[0],rb=None)]+self.rows[1:]):
+            x,y=dataset(self.cfg,rows,self.target)
+            self.assertFalse(predict(x,y,self.target)[0])
+        with self.assertRaises(ValueError):
+            dataset(self.cfg,self.rows+self.rows[:1],self.target)
+
+    def test_calendar_and_short_loss(self):
+        self.assertEqual(event(date(2026,11,11)),dict(five=0,double=1,month_day=1))
+        self.assertEqual(event(date(2026,12,25))['five'],1)
+        self.assertEqual(event(date(2026,12,22))['double'],1)
+        self.rows[0].update(games=800,difference=-500)
+        x,_=dataset(self.cfg,self.rows,self.target)
+        self.assertEqual(x[self.target]['mr',210]['short_loss'],1)
+
+    def test_no_history_and_one_class(self):
+        for rows in (self.rows[:60],[dict(row,difference=100) for row in self.rows]):
+            self.assertEqual(predict(*dataset(self.cfg,rows,self.target),self.target),({},0))
+
+    def test_invalid_snapshot(self):
+        snap=dict(date=str(self.target),kind='prospective',created_at='2026-12-28T07:00:00+09:00',
+            models={'mr':dict(status='ready',latest_source_date='2026-12-27',
+                selection=dict(strategy='balanced'),strategies={'balanced':[dict(number=n) for n in (210,211,212)]})})
+        snap['snapshot_id']=snapshot_id(snap)
+        self.assertEqual(normal_picks(snap,self.target,'mr'),[210,211,212])
+        snap['created_at']='2026-12-28T09:00:00+09:00'
+        self.assertFalse(normal_picks(snap,self.target,'mr'))
+        snap['snapshot_id']=snapshot_id(snap)
+        self.assertFalse(normal_picks(snap,self.target,'mr'))

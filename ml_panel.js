@@ -24,6 +24,24 @@ function shadowHTML(model,report,today) {
       html+='</details>';
     }
   }
+  if(id==='myj6' && report.my6_dedicated){
+    html+='<h4>マイ6専用AIと同じ日で比較</h4><p class="small">専用AIはマイ6の実績だけで学習。3方式とも上位3台が揃った日が対象です。</p>';
+    for(const [k,title] of [['all','全期間'],['before','20台時'],['after','39台時'],['recent','直近21暦日']]){
+      const b=report.my6_dedicated[k];
+      if(!b?.days){html+='<p>'+title+'　比較対象なし</p>';continue;}
+      html+='<p><b>'+title+' '+safe(b.days)+'日</b>　'+safe(b.first)+' 〜 '+safe(b.last);
+      for(const [key,name] of [['normal','通常'],['shared','共通AI'],['dedicated','専用AI']]){
+        const a=b[key];
+        html+='<br>'+name+'　'+(100*a.hits/a.count).toFixed(1)+'％（'+safe(a.hits)+'/'+safe(a.count)+'台）平均 '+safe(a.mean)+'枚';
+      }
+      html+='</p>';
+    }
+    if(report.target===today && report.my6_rankings?.length){
+      html+='<details><summary>専用AIの試算を表示</summary>'+report.my6_rankings.map((r,i)=>
+        '<p>'+(i+1)+'位　'+safe(r.number)+'番台　プラス推定 '+(100*r.probability).toFixed(1)+'％　推定差枚 '+safe(r.expected_difference)+'枚</p>').join('')+'</details>';
+    }
+    html+='<h4>共通AIの試算</h4>';
+  }
   const rows=report.rankings[id]||[];
   if(report.target!==today) return html+'<p>本日分の試算はありません。</p>';
   if(!rows.length) return html+'<p>前日実績または学習履歴が不足しています。</p>';

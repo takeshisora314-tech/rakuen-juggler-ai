@@ -93,3 +93,39 @@ class My6TrialTests(unittest.TestCase):
         self.assertEqual(report['all']['normal']['hits'],0)
         self.assertEqual(report['all']['blend']['hits'],2)
         self.assertEqual(report['all']['blend_delta']['mean'],200)
+
+class DedicatedTests(unittest.TestCase):
+    def test_isolation_and_minimum(self):
+        from ml_shadow import my6_only
+        target=date(2026,12,28)
+        x,y={},{}
+        for i in range(35):
+            d=target-i*DAY
+            x[d]={('myj5',2201):{'old':999}}
+            y[d]={('myj5',2201):999}
+            if i<=28:
+                for n in range(2201,2211):
+                    x[d]['myj6',n]={'unit':n-2200}
+                    if i:
+                        y[d]['myj6',n]=100 if n%2 else -50
+        features,labels=my6_only(x,y)
+        self.assertEqual(len(labels),28)
+        self.assertEqual(len(features),29)
+        self.assertFalse(any(k[0]!='myj6' for v in features.values() for k in v))
+        output,count=predict(features,labels,target)
+        self.assertEqual(count,280)
+        self.assertEqual(list(output),['myj6'])
+        y[target-DAY]['myj5',2201]=-999999
+        self.assertEqual((output,count),predict(*my6_only(x,y),target))
+        del labels[target-DAY]
+        self.assertEqual(predict(features,labels,target),({},0))
+
+    def test_matched(self):
+        from ml_shadow import dedicated_summary
+        target=date(2026,12,28)
+        scores=dict(normal=[0,10,-10],shared=[5,5,5],dedicated=[-10,1,3])
+        s=dedicated_summary([(target-22*DAY,39,scores),(target-21*DAY,39,scores)],target)
+        self.assertEqual(s['before']['days'],0)
+        self.assertEqual(s['after']['dedicated']['hits'],4)
+        self.assertEqual(s['all']['normal']['count'],6)
+        self.assertEqual(s['recent']['delta']['worse'],1)

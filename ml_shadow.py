@@ -100,10 +100,42 @@ def normal_picks(snap, day, key):
     return [r['number'] for r in m['strategies'][m['selection']['strategy']][:3]]
 
 
+def my6_only(examples, actual):
+    """Remove all other models before vectorization, including empty training dates."""
+    x, y = {}, {}
+    for day, table in examples.items():
+        features = {k:v for k,v in table.items() if k[0]=='myj6'}
+        if features:
+            x[day] = features
+            labels = {k:v for k,v in actual.get(day,{}).items() if k in features}
+            if labels:
+                y[day] = labels
+    return x,y
+
+
+def dedicated_summary(pairs, target):
+    def group(days):
+        if not days:
+            return dict(days=0)
+        out = dict(days=len(days),first=str(days[0][0]),last=str(days[-1][0]))
+        for label in ('normal','shared','dedicated'):
+            values = [v for _,_,scores in days for v in scores[label]]
+            out[label] = dict(hits=sum(v>0 for v in values),count=len(values),mean=round(mean(values),1))
+        deltas = [mean(s['dedicated'])-mean(s['normal']) for _,_,s in days]
+        out['delta'] = dict(mean=round(mean(deltas),1),better=sum(x>0 for x in deltas),
+                            worse=sum(x<0 for x in deltas))
+        return out
+    return dict(all=group(pairs),before=group([r for r in pairs if r[1]==20]),
+                after=group([r for r in pairs if r[1]==39]),
+                recent=group([r for r in pairs if target-21*DAY<=r[0]<target]))
+
+
 def evaluate(base, cfg, target, examples, actual):
     paired = defaultdict(list)
     errors = []
     trials = []
+    separate = my6_only(examples,actual)
+    matched, losses = [], []
     for day in sorted(examples):
         if day>=target:
             continue
@@ -127,11 +159,28 @@ def evaluate(base, cfg, target, examples, actual):
                 y = truth[row['number']]
                 errors.append(((row['probability']-(y>0))**2,(p0-(y>0))**2,
                                abs(row['expected_difference']-y),abs(v0-y)))
+            dedicated = []
+            if k=='myj6':
+                solo,_ = predict(*separate,day)
+                dedicated = solo.get(k,[])
+                if dedicated:
+                    shared = {r['number']:r for r in rows}
+                    for r in dedicated:
+                        n = r['number']
+                        y = truth[n]
+                        other = shared[n]
+                        losses.append(((r['probability']-(y>0))**2,(other['probability']-(y>0))**2,
+                                       abs(r['expected_difference']-y),abs(other['expected_difference']-y)))
             normal = normal_picks(snap,day,k)
             ml = [r['number'] for r in rows[:3]]
             if not all(len(set(group))==3 and set(group)<=set(truth) for group in (normal,ml)):
                 continue
             if k == 'myj6':
+                picks = [r['number'] for r in dedicated[:3]]
+                if len(set(picks))==3 and set(picks)<=set(truth):
+                    scores = {label:[truth[n] for n in group] for label,group in
+                              (('normal',normal),('shared',ml),('dedicated',picks))}
+                    matched.append((day,len(truth),scores))
                 choices = alternatives(snap['models'][k],rows,normal)
                 if choices:
                     trials.append((day,len(m['numbers']),choices,truth))
@@ -147,7 +196,11 @@ def evaluate(base, cfg, target, examples, actual):
                        [round(mean(col),6) for col in zip(*errors)]))
     study = evaluate_days(trials,target)
     print('MY6_STUDY',json.dumps(study,separators=(',',':')))
-    return dict(my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
+    comparison = dedicated_summary(matched,target)
+    comparison['errors'] = dict(zip(('brier','shared_brier','mae','shared_mae'),
+                                    [round(mean(col),6) for col in zip(*losses)]))
+    comparison['error_count'] = len(losses)
+    return dict(my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
                 overall=summarize(sorted(sum(paired.values(),[]))) if paired else {},
                 evaluated_rows=len(errors),metrics=metrics)
 
@@ -159,10 +212,14 @@ def run(base=BASE, target=None):
     examples,actual = dataset(cfg,records,target)
     report = evaluate(base,cfg,target,examples,actual)
     rankings,count = predict(examples,actual,target)
+    solo, trained = predict(*my6_only(examples,actual),target)
+    report['my6_dedicated'].update(training_rows=trained,ranked=len(solo.get('myj6',[])))
+    print('DEDICATED',json.dumps(report['my6_dedicated'],separators=(',',':')))
     report.update(target=str(target),source_date=str(target-DAY),training_rows=count,
         source_days=sum(bool(v) for v in actual.values()),version='ml-shadow-v1',
         missing=[m['model_id'] for m in layout_on(cfg,str(target)) if m['model_id'] not in rankings])
     print('ML_REPORT',json.dumps(report,separators=(',',':')))
+    report['my6_rankings'] = solo.get('myj6',[])
     report['rankings'] = rankings
     write_json(base/'ml_preview.json',report)
     print('ML_COUNTS',{k:len(v) for k,v in rankings.items()})

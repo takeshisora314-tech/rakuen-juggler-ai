@@ -17,3 +17,7 @@ console.log('ML preview verified');
 
 if(report.my6_study.all.days)assert.match(render(report.target),/順位合計/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/順位合計/);
+
+assert.match(render(report.target),/マイ6専用AI/);
+assert.doesNotMatch(render('2000-01-01'),/専用AIの試算を表示/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/マイ6専用AI/);

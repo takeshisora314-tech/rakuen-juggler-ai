@@ -249,3 +249,15 @@ class GameBandTests(unittest.TestCase):
                 row=dict(games=games,difference=diff)
                 self.assertEqual([k for k,v in BANDS.items() if selected(row,v)],
                                  [key] if key and diff<0 else [])
+
+
+class CombinedTests(unittest.TestCase):
+    def test_exact_rates_and_differences(self):
+        from my6_combined import group
+        for g,b,d,rate,bucket in [
+                (0,0,0,'unplayed','zero'),(1,0,-1,'none','loss'),
+                (280,2,-1000,'140','L1000'),(281,2,-999,'160','L500'),
+                (320,2,-500,'160','L500'),(321,2,-499,'180','loss'),
+                (360,2,499,'180','gain'),(361,2,500,'slow','P500'),
+                (8000,50,1000,'160','P1000'),(10,1,2000,'140','P2000')]:
+            self.assertEqual(group(dict(games=g,bb=b//2,rb=b-b//2,difference=d)),(rate,bucket))

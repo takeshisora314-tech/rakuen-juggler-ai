@@ -1,0 +1,49 @@
+"""My VI 39-machine layout. Only prior-day information defines each group."""
+from collections import defaultdict
+from statistics import mean
+from my6_short_loss import DAY, layout, stats, valid_record, record_index
+
+
+def group(row):
+    g = row['games']
+    b = row['bb'] + row['rb']
+    rate = ('unplayed' if not g else 'none' if not b else
+            '140' if g <= 140*b else '160' if g <= 160*b else
+            '180' if g <= 180*b else 'slow')
+    diff = row['difference']
+    bucket = ('L1000' if diff <= -1000 else 'L500' if diff <= -500 else
+              'loss' if diff < 0 else 'zero' if not diff else
+              'gain' if diff < 500 else 'P500' if diff < 1000 else
+              'P1000' if diff < 2000 else 'P2000')
+    return rate, bucket
+
+
+def run(cfg,records,target):
+    idx = record_index([r for r in records if r['model_id']=='myj6'
+                        and str(target-90*DAY)<=r['date']<str(target) and valid_record(r)])
+    cells = defaultdict(list)
+    days = []
+    for ago in range(89,0,-1):
+        day = target-ago*DAY
+        nums = layout(cfg,day)
+        if len(nums)!=39 or nums!=layout(cfg,day-DAY):
+            continue
+        if not all((str(d),'myj6',n) in idx for n in nums for d in (day-DAY,day)):
+            continue
+        days.append(str(day))
+        values = {n:idx[str(day),'myj6',n]['difference'] for n in sorted(nums)}
+        avg = mean(values.values())
+        for n,v in values.items():
+            rate,bucket = group(idx[str(day-DAY),'myj6',n])
+            for key in ('all','rate:'+rate,'diff:'+bucket,rate+':'+bucket):
+                cells[key].append((ago,v,v-avg))
+    def summarize(rows):
+        result = stats([v for _,v,_ in rows])
+        if rows:
+            result.update(days=len({a for a,_,_ in rows}),
+                          vs_all=round(mean(x for _,_,x in rows),1))
+        return result
+    return dict(target=str(target),days=days,
+                cells={k:dict(full=summarize(rows),
+                              recent=summarize([r for r in rows if r[0]<=21]))
+                       for k,rows in sorted(cells.items())})

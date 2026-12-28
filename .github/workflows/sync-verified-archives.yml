@@ -1,0 +1,54 @@
+name: Sync verified machine archives
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-verified-archives.yml'
+      - 'history/machines/*/*.json'
+permissions:
+  contents: write
+concurrency:
+  group: collect-data-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest test_forecast_engine test_blank_reports test_machine_collector test_collection_runner
+      - name: Merge missing facts and use normal forecast window only
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from collect_machines import BASE, recover_recent_archives
+          from forecast_engine import run, morning_input_readiness
+          from morning_window import in_morning_window
+          cfg=json.loads((BASE/'machines.json').read_text())
+          data=json.loads((BASE/'data.json').read_text())
+          now=datetime.now(ZoneInfo(cfg['timezone']))
+          added=recover_recent_archives(BASE,cfg,data,now.date())
+          print('Archived records added:',added)
+          ready=morning_input_readiness(cfg,data['machine_records'],str(now.date()))
+          print('Previous day:',ready['previous_date'],'waiting:',ready['waiting_models'])
+          if in_morning_window(now):
+              run()
+          PY
+          git add data.json
+          git add history/forecasts history/evaluations
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Sync verified archived results and eligible morning forecasts"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

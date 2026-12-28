@@ -25,3 +25,6 @@ assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target)
 assert.doesNotMatch(render('2000-01-01'),/勾配ブースティングの試算を表示/);
 if(report.tree_rankings.length)assert.match(render(report.target),/勾配ブースティングの試算を表示/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/勾配ブースティング/);
+
+if(report.store_trial.all.days)assert.match(render(report.target),/店舗傾向を加えた比較/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/店舗傾向を加えた比較/);

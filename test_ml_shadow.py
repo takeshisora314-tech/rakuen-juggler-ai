@@ -148,3 +148,36 @@ class DedicatedTests(unittest.TestCase):
         self.assertGreater(rows[0]['expected_difference'],rows[-1]['expected_difference'])
         y[target]={k:-v for k,v in y[target].items()}
         self.assertEqual((out,count),predict(x,y,target,boosted=True))
+
+class StoreFeatures(unittest.TestCase):
+    def test_separate_rows(self):
+        from my6_store import parts
+        prev={2219:300,2220:500,2221:-1500,2222:-300,2230:600}
+        self.assertEqual(parts(2220,prev,1)['neighbor']['adj_mean'],0.2)
+        self.assertEqual(parts(2221,prev,1)['neighbor']['adj_mean'],-0.2)
+        self.assertEqual(parts(2220,prev,1)['digit']['same_digit'],0.4)
+        self.assertEqual(parts(2220,prev,1)['special']['special_edge'],1)
+        self.assertEqual(parts(2222,prev,1)['edge']['one_in'],1)
+
+    def test_past_only(self):
+        from my6_store import build
+        day=date(2026,12,25)
+        key=('myj6',2201)
+        x={day:{key:{'five':1}}}
+        y={day-DAY:{key:1,('myj6',2202):99},day:{key:500}}
+        result=build(x,y)
+        y[day][key]=-1000
+        y[day-DAY]['myj5',2202]=-500
+        self.assertEqual(build(x,y),result)
+        self.assertEqual(result['combined'][day][key]['special_edge'],1)
+        self.assertNotIn('edge',x[day][key])
+
+    def test_consecutive(self):
+        from my6_store import transitions
+        day=date(2026,12,20)
+        key=('myj6',2201)
+        rows={day:{key:2000},day+DAY:{key:0},day+3*DAY:{key:3000}}
+        summary=transitions(rows,day)
+        self.assertEqual(summary['positive']['count'],1)
+        self.assertEqual(summary['big_win']['hits'],0)
+        self.assertEqual(summary['negative']['count'],0)

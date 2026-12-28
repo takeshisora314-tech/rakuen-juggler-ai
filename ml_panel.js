@@ -44,6 +44,19 @@ function shadowHTML(model,report,today) {
       html+='<details><summary>勾配ブースティングの試算を表示</summary>'+report.tree_rankings.map((r,i)=>
         '<p>'+(i+1)+'位　'+safe(r.number)+'番台　プラス推定 '+(100*r.probability).toFixed(1)+'％　推定差枚 '+safe(r.expected_difference)+'枚</p>').join('')+'</details>';
     }
+    if(report.store_trial?.all?.days){
+      html+='<details><summary>店舗傾向を加えた比較</summary><p class="small">マイ6専用の線形モデルに各条件を個別に追加。特日は配置や前日成績との組み合わせを追加します。前日からの連続プラスは設定の据え置きを示すものではありません。</p>';
+      for(const [period,title] of [['all','全期間'],['recent','直近21暦日']]){
+        const data=report.store_trial[period];
+        if(!data.days)continue;
+        html+='<h4>'+title+'・比較対象 '+safe(data.days)+'日</h4>';
+        for(const [key,label] of [['normal','通常'],['dedicated','専用AI'],['neighbor','隣接台'],['edge','角・角の隣'],['digit','末尾'],['special','特日との組み合わせ'],['repeat','前日のプラス傾向'],['combined','全条件']]){
+          const r=data[key];
+          html+='<p>'+label+'　'+(100*r.hits/r.count).toFixed(1)+'％　平均 '+safe(r.mean)+'枚</p>';
+        }
+      }
+      html+='</details>';
+    }
     html+='<h4>共通AIの試算</h4>';
   }
   const rows=report.rankings[id]||[];

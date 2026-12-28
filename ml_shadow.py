@@ -1,4 +1,5 @@
 """Research only. Rolling next-day classification and regression. No production writes."""
+import my6_store
 from my6_trial import alternatives, evaluate_days
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -147,6 +148,8 @@ def evaluate(base, cfg, target, examples, actual):
     errors = []
     trials = []
     separate = my6_only(examples,actual)
+    variants = my6_store.build(separate[0],actual)
+    store_days = []
     matched, losses = [], []
     for day in sorted(examples):
         if day>=target:
@@ -197,6 +200,15 @@ def evaluate(base, cfg, target, examples, actual):
                     scores = {label:[truth[n] for n in group] for label,group in
                               (('normal',normal),('shared',ml),('dedicated',picks),('tree',boosted_top))}
                     matched.append((day,len(truth),scores))
+                    extra = dict(scores)
+                    for name,features in variants.items():
+                        forecast,_ = predict(features,separate[1],day)
+                        local = [r['number'] for r in forecast.get(k,[])[:3]]
+                        if len(set(local))!=3 or not set(local)<=set(truth):
+                            break
+                        extra[name] = [truth[n] for n in local]
+                    else:
+                        store_days.append((day,extra))
                 choices = alternatives(snap['models'][k],rows,normal)
                 if choices:
                     trials.append((day,len(m['numbers']),choices,truth))
@@ -216,7 +228,10 @@ def evaluate(base, cfg, target, examples, actual):
     comparison['errors'] = dict(zip(('brier','shared_brier','mae','shared_mae','tree_brier','tree_mae'),
                                     [round(mean(col),6) for col in zip(*losses)]))
     comparison['error_count'] = len(losses)
-    return dict(my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
+    store_trial = my6_store.summarize(store_days,target)
+    store_trial['transitions'] = my6_store.transitions(actual,date(2026,11,12))
+    print('STORE_TRIAL',json.dumps(store_trial,separators=(',',':')))
+    return dict(store_trial=store_trial,my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
                 overall=summarize(sorted(sum(paired.values(),[]))) if paired else {},
                 evaluated_rows=len(errors),metrics=metrics)
 

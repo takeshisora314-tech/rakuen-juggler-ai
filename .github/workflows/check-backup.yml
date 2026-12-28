@@ -49,7 +49,7 @@ jobs:
                   if visit('https://pachinavi.net/data/hall/ab9cc8a7413d/'):
                       p.get_by_role('heading',name='2026年12月').wait_for()
                       p.get_by_role('button',name=re.compile('^27 ')).click()
-                      p.get_by_role('heading',name=re.compile('^12/27')).wait_for()
+                      p.get_by_role('heading',name='12/27(日) の中身').wait_for()
                       for key,name in models.items():
                           try:
                               btn=p.get_by_role('button',name=re.compile('^'+name))
@@ -61,11 +61,17 @@ jobs:
                           except Exception as e: print('ERROR',key,str(e).splitlines()[0])
               except Exception as e: print('ERROR pachinavi',str(e).splitlines()[0])
               try:
+                  p=browser.new_page(locale='ja-JP',timezone_id='Asia/Tokyo')
                   if visit('https://slo-navi.com/hall/12161/'):
                       dates=re.findall(r'2026/\d\d/\d\d',p.locator('body').inner_text())
                       print('LATEST',max(dates,default='none'))
                       for date in [day,'2026-11-28']:
-                          if not visit('https://slo-navi.com/data/'+date+'-12161/'):
+                          try:
+                              ok=visit('https://slo-navi.com/data/'+date+'-12161/')
+                          except Exception as err:
+                              print('ERROR',date,str(err).splitlines()[0])
+                              continue
+                          if not ok:
                               continue
                           if date.replace('-','/') not in p.locator('body').inner_text() or '上新屋' not in p.locator('body').inner_text():
                               print('DATE_OR_HALL_MISMATCH',date)

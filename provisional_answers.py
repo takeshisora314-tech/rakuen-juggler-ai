@@ -1,0 +1,70 @@
+"""Score only archived fallback rankings, separately from standard forecasts."""
+import json
+from datetime import date, datetime, timedelta
+from collect_sources import BASE, write_json
+from forecast_engine import valid_record, record_index
+from provisional import JST, in_morning_window
+
+
+def score(snap, regular, index):
+    day = snap['date']
+    prior = date.fromisoformat(day) - timedelta(days=1)
+    if snap.get('source') != 'pachinavi' or snap.get('source_date') != str(prior):
+        return {}
+    out = {}
+    for key, picks in snap['models'].items():
+        stamp = datetime.fromisoformat(snap['timestamps'][key])
+        if (not stamp.tzinfo or str(stamp.astimezone(JST).date()) != day or
+                not in_morning_window(stamp) or not picks):
+            continue
+        if regular.get(key, {}).get('status') == 'ready':
+            out[key] = {'status': 'replaced'}
+            continue
+        numbers = [p['number'] for p in picks[:10]]
+        if len(set(numbers)) != len(numbers):
+            continue
+        results = []
+        for n in numbers:
+            row = index.get((day, key, n), {})
+            results.append({'number': n, 'difference': row['difference'] if valid_record(row) else None})
+        out[key] = {'status':'complete' if all(r['difference'] is not None for r in results)
+                    else 'pending', 'results':results}
+    return out
+
+
+def run(base=BASE, now=None):
+    now = (now or datetime.now(JST)).astimezone(JST)
+    cutoff = now.date() if now.hour >= 23 else now.date()-timedelta(days=1)
+    paths = sorted((base/'history'/'provisional').glob('*/rankings.json'), reverse=True)
+    if not paths:
+        return
+    data = json.loads((base/'data.json').read_text())
+    index = record_index(data['machine_records'])
+    report = []
+    for path in paths:
+        day = path.parent.name
+        if day > str(cutoff):
+            continue
+        snap = json.loads(path.read_text())
+        if snap['date'] != day:
+            continue
+        normal = base/'history'/'forecasts'/(day+'.json')
+        regular = json.loads(normal.read_text())['models'] if normal.exists() else {}
+        dest = path.with_name('answers.json')
+        old = json.loads(dest.read_text()) if dest.exists() else {}
+        models = score(snap, regular, index)
+        for key, item in old.get('models', {}).items():
+            if item['status'] == 'complete' and models.get(key,{}).get('status') != 'replaced':
+                models[key] = item
+        if models:
+            entry = dict(date=day, models=models)
+            if entry != old:
+                write_json(dest, entry)
+            report.append(entry)
+    if report[:60] != data.get('provisional_answers', []):
+        data['provisional_answers'] = report[:60]
+        write_json(base/'data.json', data)
+
+
+if __name__ == '__main__':
+    run()

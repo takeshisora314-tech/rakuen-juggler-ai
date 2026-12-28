@@ -221,6 +221,29 @@ function provisionalHTML(model,forecast,item) {
     '<p class="small">パチナビ '+safe(p.source_date)+'の回転数・差枚と最大90日間の履歴を使用。直近3有効日の凹みと前日マイナス時の低稼働を重視し、BB・RBは使用していません。通常の的中率集計からは除外します。</p>'+
     picks.slice(0,10).map((r,i)=>'<div class="row"><div class="no">'+(i+1)+'位　'+safe(r.number)+'番台</div><div class="small">前日 '+safe(r.games)+'G ／ '+safe(r.difference)+'枚</div></div>').join('')+'</section>';
 }
+function provisionalResults(id) {
+  const days=(DATA?.provisional_answers || []).filter(d=>d.models?.[id]);
+  if(!days.length) return '';
+  function stats(rows) {
+    if(!rows.length) return '';
+    const valid=rows.filter(r=>Number.isInteger(r.difference));
+    if(valid.length!==rows.length) return '実績待ち（'+valid.length+'/'+rows.length+'台）';
+    const hits=valid.filter(r=>r.difference>0).length;
+    const avg=Math.round(valid.reduce((s,r)=>s+r.difference,0)/valid.length);
+    return '的中率 '+(100*hits/valid.length).toFixed(1)+'％（'+hits+'/'+valid.length+'台）・平均差枚 '+avg+'枚';
+  }
+  function show(d) {
+    const item=d.models[id];
+    if(item.status==='replaced') return '<p>'+safe(d.date)+'　通常予想に切り替えたため集計外</p>';
+    const rows=item.results;
+    let html='<p>'+safe(d.date)+'<br>上位3台　'+stats(rows.slice(0,3));
+    if(rows.length>3) html+='<br>4〜10位　'+stats(rows.slice(3,10));
+    return html+'</p><details><summary>台別の差枚</summary>'+rows.map((r,i)=>
+      '<p>'+(i+1)+'位　'+safe(r.number)+'番台　'+(Number.isInteger(r.difference)?safe(r.difference)+'枚':'実績待ち')+'</p>').join('')+'</details>';
+  }
+  return '<h4>暫定予想の答え合わせ</h4><p class="small">差枚がプラスなら的中。通常予想の成績には含めません。各順位帯の実績が揃うまで集計を保留します。</p>'+
+    show(days[0])+(days.length>1?'<details><summary>以前の暫定予想</summary>'+days.slice(1).map(show).join('')+'</details>':'');
+}
 function drawForecast(model) {
   const panel = document.getElementById('forecast-panel');
   const evaluationPanel = document.getElementById('evaluation-panel');
@@ -293,7 +316,7 @@ function drawForecast(model) {
     const s=e.models[model.id].strategies.balanced;
     evaluationHTML += `<p>${safe(e.date)}：プラス${safe(s.positive_count)}/${safe(s.count)}台 · 平均差枚${safe(s.mean_difference)}枚 · 同条件全台平均との差${safe(s.lift_vs_eligible_mean)}枚</p>`;
   }
-  evaluationPanel.innerHTML = evaluationHTML + '</details>';
+  evaluationPanel.innerHTML = evaluationHTML + '</details>' + provisionalResults(model.id);
 }
 function expectedAnswerDay(now = new Date()) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Tokyo',hour:'2-digit',hourCycle:'h23'}).format(now));

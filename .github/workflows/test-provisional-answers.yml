@@ -1,0 +1,16 @@
+name: Test fallback answers
+on:
+  push:
+    branches: [test/provisional-answers-1228]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q -r requirements.txt
+      - run: python -m unittest test_provisional test_forecast_engine test_answer_status test_morning_window
+      - run: node test_provisional.cjs && node test_frontend.cjs && node test_answer_frontend.cjs

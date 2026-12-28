@@ -74,6 +74,47 @@ def history(records):
     return out
 
 
+def checked_rows(rows, numbers, known):
+    """Only accept a complete dated layout consistent with every known fact."""
+    if not isinstance(rows, dict) or set(rows) != set(numbers):
+        return False
+    if not all(isinstance(v,(list,tuple)) and len(v)==2 and
+               type(v[0]) is int and 0<=v[0]<=30000 and
+               type(v[1]) is int and abs(v[1])<=30000 and (v[0] or not v[1])
+               for v in rows.values()) or not any(v[0] for v in rows.values()):
+        return False
+    return all(n in rows and tuple(rows[n])==tuple(v) for n,v in known.items())
+
+
+def read_cache(base, day):
+    path = base/'history'/'provisional'/str(day+timedelta(days=1))/'pachinavi.json'
+    if not path.is_file():
+        return {}
+    try:
+        cache = json.loads(path.read_text())
+        if cache['date'] != str(day) or cache['source'] != URL:
+            return {}
+        return {k:{int(n):v for n,v in rows.items()} for k,rows in cache['models'].items()
+                if all(str(int(n))==n for n in rows)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def supplement(base, config, target, hist):
+    # Only in-memory fallback features, never modify machine_records or official snapshots.
+    for ago in range(2,91):
+        day = target-timedelta(days=ago)
+        cache = read_cache(base,day)
+        if not cache:
+            continue
+        for model in layout_on(config,str(day)):
+            key = model['model_id']
+            rows = cache.get(key)
+            known = hist.get((key,day),{})
+            if checked_rows(rows,model['numbers'],known):
+                hist[key,day] = {**rows, **known}
+
+
 def rank(hist, key, target, previous, numbers):
     # Recent drawdown relative to each machine's usual daily volume.
     if not previous or set(previous) != set(numbers):
@@ -108,13 +149,11 @@ def run(base=BASE, clock=lambda:datetime.now(JST), collect=fetch):
     hist = history(data['machine_records'])
     folder = base/'history'/'provisional'/str(target)
     path = folder/'pachinavi.json'
-    if path.exists():
-        cache = json.loads(path.read_text())
-        if cache['date'] != str(yesterday):
-            return
-        found = {k:{int(n):v for n,v in rows.items()} for k,rows in cache['models'].items()}
-    else:
-        found = {}
+    found = read_cache(base,yesterday)
+    previous = {m['model_id']:m['numbers'] for m in layout_on(config,str(yesterday))}
+    for k in waiting:
+        if not checked_rows(found.get(k), previous.get(k,[]), hist.get((k,yesterday),{})):
+            found.pop(k,None)
     if waiting - found.keys():
         try:
             incoming = collect(yesterday)
@@ -128,6 +167,7 @@ def run(base=BASE, clock=lambda:datetime.now(JST), collect=fetch):
     if finished.date()!=target or not in_morning_window(finished) or not found:
         return
     write_json(path,dict(date=str(yesterday), source=URL, models=found))
+    supplement(base,config,target,hist)
     out = {}
     for model in layout_on(config,str(target)):
         key = model['model_id']
@@ -135,7 +175,7 @@ def run(base=BASE, clock=lambda:datetime.now(JST), collect=fetch):
             continue
         rows = found[key]
         known = hist.get((key,yesterday),{})
-        if any(n not in rows or tuple(rows[n])!=value for n,value in known.items()):
+        if not checked_rows(rows,previous.get(key,[]),known):
             continue
         picks = rank(hist,key,target,rows,model['numbers'])
         if picks:

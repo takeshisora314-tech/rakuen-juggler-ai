@@ -3,7 +3,7 @@ import json
 from datetime import date, datetime, timedelta
 from collect_sources import BASE, write_json, layout_on
 from forecast_engine import valid_record, record_index
-from provisional import URL, JST, in_morning_window
+from provisional import JST, in_morning_window, checked_rows, read_cache
 
 
 def score(snap, regular, index):
@@ -35,12 +35,10 @@ def score(snap, regular, index):
 
 def apply_backup(base, day, models, index):
     """Use only the next morning's actuals, never the file used to predict this day."""
-    following = date.fromisoformat(day) + timedelta(days=1)
-    path = base/'history'/'provisional'/str(following)/'pachinavi.json'
-    if not path.exists() or not any(m['status']=='pending' for m in models.values()):
+    if not any(m['status']=='pending' for m in models.values()):
         return
-    cache = json.loads(path.read_text())
-    if cache.get('source') != URL or cache.get('date') != day:
+    cache = read_cache(base,date.fromisoformat(day))
+    if not cache:
         return
     config = json.loads((base/'machines.json').read_text())
     for model in layout_on(config, day):
@@ -48,26 +46,20 @@ def apply_backup(base, day, models, index):
         item = models.get(key, {})
         if item.get('status') != 'pending':
             continue
-        rows = cache.get('models', {}).get(key, {})
-        if set(rows) != {str(n) for n in model['numbers']}:
-            continue
-        if not all(isinstance(v,list) and len(v)==2 and
-                   type(v[0]) is int and 0<=v[0]<=30000 and
-                   type(v[1]) is int and abs(v[1])<=30000 and (v[0] or not v[1])
-                   for v in rows.values()) or not any(v[0] for v in rows.values()):
-            continue
-        if any(str(r['number']) not in rows for r in item['results']):
-            continue
-        # Reject the entire model on any disagreement, even outside the top ten.
+        rows = cache.get(key)
+        known = {}
         for n in model['numbers']:
-            known = index.get((day,key,n), {})
-            if valid_record(known) and rows[str(n)] != [known['games'],known['difference']]:
-                break
-        else:
-            for result in item['results']:
-                if result['difference'] is None:
-                    result.update(difference=rows[str(result['number'])][1], source='pachinavi')
-            item['status'] = 'backup'
+            row = index.get((day,key,n), {})
+            if valid_record(row):
+                known[n] = (row['games'],row['difference'])
+        if not checked_rows(rows,model['numbers'],known):
+            continue
+        if any(r['number'] not in rows for r in item['results']):
+            continue
+        for result in item['results']:
+            if result['difference'] is None:
+                result.update(difference=rows[result['number']][1], source='pachinavi')
+        item['status'] = 'backup'
 
 
 def run(base=BASE, now=None):

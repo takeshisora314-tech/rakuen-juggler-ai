@@ -31,10 +31,23 @@ def mix_keys(row):
     return keys
 
 
+LIMITS = (140, 150, 160, 170, 180)
+
+
+def reg_loss_keys(row):
+    if not (-499 <= row['difference'] < 0 and row['rb'] > row['bb'] and row['games'] > 0):
+        return []
+    bonuses = row['bb'] + row['rb']
+    limits = [str(n) for n in LIMITS if row['games'] <= n * bonuses]
+    return ['band_' + (limits[0] if limits else 'over180')] + limits
+
+
 def run(cfg,records,target):
     idx = record_index([r for r in records if r['model_id']=='myj6'
                         and str(target-90*DAY)<=r['date']<str(target) and valid_record(r)])
     cells = defaultdict(list)
+    thresholds = {k: [] for n in LIMITS for k in (str(n), 'band_'+str(n))}
+    thresholds['band_over180'] = []
     mix = defaultdict(list)
     days = []
     for ago in range(89,0,-1):
@@ -50,6 +63,8 @@ def run(cfg,records,target):
         for n,v in values.items():
             prev = idx[str(day-DAY),'myj6',n]
             rate,bucket = group(prev)
+            for key in reg_loss_keys(prev):
+                thresholds[key].append((ago,v,v-avg))
             for key in mix_keys(prev):
                 mix[key].append((ago,v,v-avg))
             for key in ('all','rate:'+rate,'diff:'+bucket,rate+':'+bucket):
@@ -61,6 +76,10 @@ def run(cfg,records,target):
                           vs_all=round(mean(x for _,_,x in rows),1))
         return result
     return dict(target=str(target),days=days,
+                reg_loss={k:dict(full=summarize(rows),
+                                 recent=summarize([r for r in rows if r[0]<=21]),
+                                 earlier=summarize([r for r in rows if r[0]>21]))
+                          for k,rows in thresholds.items()},
                 mix={k:dict(full=summarize(rows),
                             recent=summarize([r for r in rows if r[0]<=21]))
                      for k,rows in sorted(mix.items())},

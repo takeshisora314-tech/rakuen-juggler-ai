@@ -276,3 +276,17 @@ class BonusMixTests(unittest.TestCase):
         self.assertEqual(keys(700,2,3,-500),[])
         self.assertEqual(keys(700,2,3,500),[])
         self.assertEqual(keys(0,0,0,0),[])
+
+
+class RegLossLimitTests(unittest.TestCase):
+    def test_thresholds_are_inclusive_and_bands_disjoint(self):
+        from my6_combined import reg_loss_keys, LIMITS
+        def keys(g,d=-499,b=1,r=2):
+            return reg_loss_keys(dict(games=g,difference=d,bb=b,rb=r))
+        for i,n in enumerate(LIMITS):
+            self.assertEqual(keys(3*n),['band_'+str(n)]+list(map(str,LIMITS[i:])))
+            self.assertNotIn(str(n),keys(3*n+1))
+        self.assertEqual(keys(541),['band_over180'])
+        self.assertIn('140',keys(1,-1,0,1))
+        for row in [keys(0),keys(300,0),keys(300,-500),keys(300,-2,1,1),keys(300,-1,2,1)]:
+            self.assertEqual(row,[])

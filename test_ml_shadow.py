@@ -123,9 +123,28 @@ class DedicatedTests(unittest.TestCase):
     def test_matched(self):
         from ml_shadow import dedicated_summary
         target=date(2026,12,28)
-        scores=dict(normal=[0,10,-10],shared=[5,5,5],dedicated=[-10,1,3])
+        scores=dict(normal=[0,10,-10],shared=[5,5,5],dedicated=[-10,1,3],tree=[1,2,3])
         s=dedicated_summary([(target-22*DAY,39,scores),(target-21*DAY,39,scores)],target)
         self.assertEqual(s['before']['days'],0)
         self.assertEqual(s['after']['dedicated']['hits'],4)
         self.assertEqual(s['all']['normal']['count'],6)
         self.assertEqual(s['recent']['delta']['worse'],1)
+
+        self.assertEqual(s['all']['tree_delta']['better'],2)
+        self.assertEqual(s['all']['tree']['hits'],6)
+
+    def test_boosting_chronology(self):
+        target=date(2026,12,28)
+        x,y={},{}
+        for i in range(30):
+            d=target-i*DAY
+            x[d]={('myj6',n):{'g':n%2} for n in range(2201,2221)}
+            y[d]={k:(500 if v['g'] else -500) for k,v in x[d].items()}
+        out,count=predict(x,y,target,boosted=True)
+        self.assertEqual(count,580)
+        rows=out['myj6']
+        self.assertEqual(len(rows),20)
+        self.assertGreater(rows[0]['probability'],rows[-1]['probability'])
+        self.assertGreater(rows[0]['expected_difference'],rows[-1]['expected_difference'])
+        y[target]={k:-v for k,v in y[target].items()}
+        self.assertEqual((out,count),predict(x,y,target,boosted=True))

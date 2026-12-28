@@ -21,3 +21,7 @@ assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target)
 assert.match(render(report.target),/マイ6専用AI/);
 assert.doesNotMatch(render('2000-01-01'),/専用AIの試算を表示/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/マイ6専用AI/);
+
+assert.doesNotMatch(render('2000-01-01'),/勾配ブースティングの試算を表示/);
+if(report.tree_rankings.length)assert.match(render(report.target),/勾配ブースティングの試算を表示/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/勾配ブースティング/);

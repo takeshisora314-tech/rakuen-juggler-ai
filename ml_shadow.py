@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 import json
 import math
 
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression, Ridge
 from collect_sources import BASE, layout_on, write_json
@@ -64,18 +65,26 @@ def dataset(cfg, records, target):
     return examples,actual
 
 
-def predict(examples, actual, day):
+def predict(examples, actual, day, *, boosted=False):
     days = [d for d in sorted(examples) if day-90*DAY<=d<day and actual.get(d)]
     if len(days)<28 or not examples.get(day):
         return {},0
     training = [(x,actual[d][key]) for d in days for key,x in examples[d].items() if key in actual[d]]
     if len(training)<200 or len({v>0 for x,v in training})<2:
         return {},0
-    vec = DictVectorizer()
+    vec = DictVectorizer(sparse=not boosted)
     matrix = vec.fit_transform([x for x,v in training])
     labels = [v for x,v in training]
-    classifier = LogisticRegression(C=0.04, max_iter=500,solver='lbfgs').fit(matrix,[v>0 for v in labels])
-    regressor = Ridge(alpha=100,solver='lsqr').fit(matrix,labels)
+    if boosted:
+        # Small fixed trees. No random validation split or holdout-driven tuning.
+        options = dict(max_iter=60, learning_rate=0.05, max_leaf_nodes=7, max_depth=3,
+                       min_samples_leaf=30, l2_regularization=5.0, random_state=1228,
+                       early_stopping=False)
+        classifier = HistGradientBoostingClassifier(**options).fit(matrix,[v>0 for v in labels])
+        regressor = HistGradientBoostingRegressor(**options).fit(matrix,labels)
+    else:
+        classifier = LogisticRegression(C=0.04, max_iter=500,solver='lbfgs').fit(matrix,[v>0 for v in labels])
+        regressor = Ridge(alpha=100,solver='lsqr').fit(matrix,labels)
     test = vec.transform(list(examples[day].values()))
     out = defaultdict(list)
     for (k,n),p,v in zip(examples[day],classifier.predict_proba(test)[:,1],regressor.predict(test)):
@@ -118,12 +127,15 @@ def dedicated_summary(pairs, target):
         if not days:
             return dict(days=0)
         out = dict(days=len(days),first=str(days[0][0]),last=str(days[-1][0]))
-        for label in ('normal','shared','dedicated'):
+        for label in ('normal','shared','dedicated','tree'):
             values = [v for _,_,scores in days for v in scores[label]]
             out[label] = dict(hits=sum(v>0 for v in values),count=len(values),mean=round(mean(values),1))
         deltas = [mean(s['dedicated'])-mean(s['normal']) for _,_,s in days]
         out['delta'] = dict(mean=round(mean(deltas),1),better=sum(x>0 for x in deltas),
                             worse=sum(x<0 for x in deltas))
+        tree = [mean(s['tree'])-mean(s['normal']) for _,_,s in days]
+        out['tree_delta'] = dict(mean=round(mean(tree),1),better=sum(x>0 for x in tree),
+                                 worse=sum(x<0 for x in tree))
         return out
     return dict(all=group(pairs),before=group([r for r in pairs if r[1]==20]),
                 after=group([r for r in pairs if r[1]==39]),
@@ -163,6 +175,8 @@ def evaluate(base, cfg, target, examples, actual):
             if k=='myj6':
                 solo,_ = predict(*separate,day)
                 dedicated = solo.get(k,[])
+                forest,_ = predict(*separate,day,boosted=True)
+                tree = {r['number']:r for r in forest.get(k,[])}
                 if dedicated:
                     shared = {r['number']:r for r in rows}
                     for r in dedicated:
@@ -170,16 +184,18 @@ def evaluate(base, cfg, target, examples, actual):
                         y = truth[n]
                         other = shared[n]
                         losses.append(((r['probability']-(y>0))**2,(other['probability']-(y>0))**2,
-                                       abs(r['expected_difference']-y),abs(other['expected_difference']-y)))
+                                       abs(r['expected_difference']-y),abs(other['expected_difference']-y),
+                                       (tree[n]['probability']-(y>0))**2,abs(tree[n]['expected_difference']-y)))
             normal = normal_picks(snap,day,k)
             ml = [r['number'] for r in rows[:3]]
             if not all(len(set(group))==3 and set(group)<=set(truth) for group in (normal,ml)):
                 continue
             if k == 'myj6':
                 picks = [r['number'] for r in dedicated[:3]]
-                if len(set(picks))==3 and set(picks)<=set(truth):
+                boosted_top = list(tree)[:3]
+                if all(len(set(v))==3 and set(v)<=set(truth) for v in (picks,boosted_top)):
                     scores = {label:[truth[n] for n in group] for label,group in
-                              (('normal',normal),('shared',ml),('dedicated',picks))}
+                              (('normal',normal),('shared',ml),('dedicated',picks),('tree',boosted_top))}
                     matched.append((day,len(truth),scores))
                 choices = alternatives(snap['models'][k],rows,normal)
                 if choices:
@@ -197,7 +213,7 @@ def evaluate(base, cfg, target, examples, actual):
     study = evaluate_days(trials,target)
     print('MY6_STUDY',json.dumps(study,separators=(',',':')))
     comparison = dedicated_summary(matched,target)
-    comparison['errors'] = dict(zip(('brier','shared_brier','mae','shared_mae'),
+    comparison['errors'] = dict(zip(('brier','shared_brier','mae','shared_mae','tree_brier','tree_mae'),
                                     [round(mean(col),6) for col in zip(*losses)]))
     comparison['error_count'] = len(losses)
     return dict(my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
@@ -213,12 +229,16 @@ def run(base=BASE, target=None):
     report = evaluate(base,cfg,target,examples,actual)
     rankings,count = predict(examples,actual,target)
     solo, trained = predict(*my6_only(examples,actual),target)
-    report['my6_dedicated'].update(training_rows=trained,ranked=len(solo.get('myj6',[])))
+    trees, count_tree = predict(*my6_only(examples,actual),target,boosted=True)
+    if count_tree != trained:
+        raise ValueError('Training population differs')
+    report['my6_dedicated'].update(training_rows=trained,tree_ranked=len(trees.get('myj6',[])),ranked=len(solo.get('myj6',[])))
     print('DEDICATED',json.dumps(report['my6_dedicated'],separators=(',',':')))
     report.update(target=str(target),source_date=str(target-DAY),training_rows=count,
         source_days=sum(bool(v) for v in actual.values()),version='ml-shadow-v1',
         missing=[m['model_id'] for m in layout_on(cfg,str(target)) if m['model_id'] not in rankings])
     print('ML_REPORT',json.dumps(report,separators=(',',':')))
+    report['tree_rankings'] = trees.get('myj6',[])
     report['my6_rankings'] = solo.get('myj6',[])
     report['rankings'] = rankings
     write_json(base/'ml_preview.json',report)

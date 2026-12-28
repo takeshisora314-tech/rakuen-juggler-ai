@@ -1,0 +1,16 @@
+name: Validate provisional rankings
+on:
+  push:
+    branches: [test/pachinavi-replay-1228]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q -r requirements.txt
+      - run: python -u replay_provisional.py

@@ -1,5 +1,6 @@
 """Research only. Rolling next-day classification and regression. No production writes."""
 import my6_store
+import my6_penalty
 from my6_trial import alternatives, evaluate_days
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -150,6 +151,7 @@ def evaluate(base, cfg, target, examples, actual):
     separate = my6_only(examples,actual)
     variants = my6_store.build(separate[0],actual)
     store_days = []
+    normal_log, combined_log = {}, {}
     matched, losses = [], []
     for day in sorted(examples):
         if day>=target:
@@ -194,6 +196,11 @@ def evaluate(base, cfg, target, examples, actual):
             if not all(len(set(group))==3 and set(group)<=set(truth) for group in (normal,ml)):
                 continue
             if k == 'myj6':
+                item = snap['models'][k]
+                ranked = item.get('rankings',{}).get(item['selection']['strategy'],[])
+                previous = {n:v for (model,n),v in actual.get(day-DAY,{}).items() if model==k}
+                if [r['number'] for r in ranked[:3]]==normal:
+                    my6_penalty.add(normal_log,day,ranked,previous,truth)
                 picks = [r['number'] for r in dedicated[:3]]
                 boosted_top = list(tree)[:3]
                 if all(len(set(v))==3 and set(v)<=set(truth) for v in (picks,boosted_top)):
@@ -207,6 +214,8 @@ def evaluate(base, cfg, target, examples, actual):
                         if len(set(local))!=3 or not set(local)<=set(truth):
                             break
                         extra[name] = [truth[n] for n in local]
+                        if name=='combined':
+                            my6_penalty.add(combined_log,day,forecast[k],previous,truth,ai=True)
                     else:
                         store_days.append((day,extra))
                 choices = alternatives(snap['models'][k],rows,normal)
@@ -231,7 +240,9 @@ def evaluate(base, cfg, target, examples, actual):
     store_trial = my6_store.summarize(store_days,target)
     store_trial['transitions'] = my6_store.transitions(actual,date(2026,11,12))
     print('STORE_TRIAL',json.dumps(store_trial,separators=(',',':')))
-    return dict(store_trial=store_trial,my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
+    penalty = my6_penalty.report(normal_log,combined_log,target)
+    print('PENALTY_REPORT',json.dumps(penalty,separators=(',',':')))
+    return dict(penalty=penalty,store_trial=store_trial,my6_dedicated=comparison,my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
                 overall=summarize(sorted(sum(paired.values(),[]))) if paired else {},
                 evaluated_rows=len(errors),metrics=metrics)
 

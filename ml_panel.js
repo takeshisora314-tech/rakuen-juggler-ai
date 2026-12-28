@@ -57,6 +57,19 @@ function shadowHTML(model,report,today) {
       }
       html+='</details>';
     }
+    if(report.penalty?.normal_all?.days){
+      html+='<details><summary>前日＋2,000枚以上の減点テスト</summary><p class="small">順位用の点数から10点減点し、上位3台で比較。推定確率は変えません。</p>';
+      for(const [key,label] of [['normal_all','通常・全比較日'],['normal','通常・共通日'],['combined','店舗傾向AI・共通日'],['recent_normal','通常・直近21暦日'],['recent_combined','店舗傾向AI・直近21暦日']]){
+        const b=report.penalty[key];
+        if(!b?.days)continue;
+        html+='<h4>'+label+'（'+safe(b.days)+'日）</h4>';
+        for(const [r,name] of [[b.base,'減点前'],[b.penalty,'減点後']]){
+          html+='<p>'+name+'　'+safe(r.hits)+'/'+safe(r.count)+'台プラス　平均 '+safe(r.mean)+'枚</p>';
+        }
+        html+='<p class="small">上位3台の入れ替わり '+safe(b.changed)+'日 ／ 平均差枚の変化 '+safe(b.delta)+'枚</p>';
+      }
+      html+='</details>';
+    }
     html+='<h4>共通AIの試算</h4>';
   }
   const rows=report.rankings[id]||[];

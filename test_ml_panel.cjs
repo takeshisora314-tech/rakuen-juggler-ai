@@ -28,3 +28,6 @@ assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target)
 
 if(report.store_trial.all.days)assert.match(render(report.target),/店舗傾向を加えた比較/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/店舗傾向を加えた比較/);
+
+if(report.penalty.normal_all.days)assert.match(render(report.target),/減点テスト/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/減点テスト/);

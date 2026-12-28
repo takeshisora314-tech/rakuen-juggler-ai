@@ -181,3 +181,27 @@ class StoreFeatures(unittest.TestCase):
         self.assertEqual(summary['positive']['count'],1)
         self.assertEqual(summary['big_win']['hits'],0)
         self.assertEqual(summary['negative']['count'],0)
+
+class PenaltyTests(unittest.TestCase):
+    def test_threshold_and_stability(self):
+        from my6_penalty import rerank
+        rows=[dict(number=n,score=s,probability=s/100) for n,s in enumerate([60,55,51,50])]
+        prior={0:2000,1:1999,2:2001,3:-100}
+        self.assertEqual(rerank(rows,prior),([0,1,2],[1,0,3]))
+        self.assertEqual(rerank(rows,prior,True),([0,1,2],[1,0,3]))
+        self.assertEqual(rows[0]['probability'],0.6)
+        del prior[0]
+        self.assertIsNone(rerank(rows,prior))
+
+    def test_paired_scoring(self):
+        from my6_penalty import report
+        d=date(2026,12,27)
+        swapped=(([1,2,3],[4,2,3]),{1:-100,2:0,3:100,4:500})
+        reordered=(([1,2,3],[2,1,3]),swapped[1])
+        r=report({d:swapped,d-DAY:reordered},{d:reordered},d+DAY)
+        self.assertEqual(r['normal_all']['days'],2)
+        self.assertEqual(r['normal']['days'],1)
+        self.assertEqual(r['combined']['changed'],0)
+        self.assertEqual(r['normal']['delta'],200)
+        self.assertEqual(r['normal']['penalty']['hits'],2)
+        self.assertEqual(r['normal']['changes'][0]['removed'],[1])

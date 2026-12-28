@@ -19,7 +19,7 @@ def aware(value):
     return moment
 
 
-def observe(config, payload, now, previous=None, error=None):
+def observe_regular(config, payload, now, previous=None, error=None):
     if now.tzinfo is None:
         raise ValueError('Timezone-aware observation required')
     today = now.astimezone(JST).date()
@@ -101,6 +101,62 @@ def observe(config, payload, now, previous=None, error=None):
     return out
 
 
+def observe(config, payload, now, previous=None, error=None):
+    out = observe_regular(config, payload, now, previous, error)
+    today = now.astimezone(JST).date()
+    deadline = morning_deadline(today)
+    if str(today) < '2026-12-29':
+        return out
+    previous = previous or {}
+    seen = {}
+    if previous.get('date') == str(today) and previous.get('public_url') == PUBLIC_URL:
+        for key, stamp in previous.get('model_evidence',{}).items():
+            try:
+                if aware(stamp).astimezone(JST).date()==today and aware(stamp)<=now:
+                    seen[key] = stamp
+            except (TypeError,ValueError):
+                pass
+    out['model_evidence'] = seen
+    coverage = out['coverage'] = {}
+    for model in layout_on(config,today):
+        k = model['model_id']
+        coverage[k] = {'mode':'missing','on_time':False}
+        if out['status'] not in ('available','missing_forecast'):
+            continue
+        try:
+            forecast = payload['forecast']
+            if forecast['date'] != str(today):
+                continue
+            item = forecast['models'][k]
+            if out['status']=='available' and item['status']=='ready':
+                mode = 'normal'
+                rows = item['strategies'][item['selection']['strategy']]
+                created = aware(item.get('created_at',forecast['created_at']))
+            elif item['status']=='waiting_for_results' and forecast['display_status'] in ('waiting_for_results','locked'):
+                p = payload['provisional']
+                if (p['date']!=str(today) or p['source']!='pachinavi'
+                        or p['source_date']!=str(today-timedelta(days=1))):
+                    continue
+                mode = 'fallback'
+                rows = p['models'][k]
+                created = aware(p['timestamps'][k])
+            else:
+                continue
+            numbers = [r['number'] for r in rows]
+            if (not numbers or len(numbers)!=len(set(numbers)) or not set(numbers)<=set(model['numbers'])
+                    or not in_morning_window(created) or created.astimezone(JST).date()!=today or created>now):
+                continue
+            token = snapshot_id(dict(model=k, mode=mode, created=created.isoformat(), rows=rows))
+            stamp = seen.setdefault(token,now.isoformat())
+            coverage[k] = dict(mode=mode, first_seen=stamp, on_time=created<=aware(stamp)<deadline)
+        except (TypeError,ValueError,KeyError,AttributeError):
+            continue
+    if now>=deadline:
+        out['require_attention'] = (not coverage or any(not v['on_time'] for v in coverage.values())
+                                    or out['input_status']=='stale')
+    return out
+
+
 def fetch_public():
     response = requests.get(PUBLIC_URL, timeout=(10,25), allow_redirects=False,
                             headers={'Cache-Control':'no-cache', 'User-Agent':'RakuenJugglerAI-publication-check'})
@@ -110,7 +166,6 @@ def fetch_public():
 
 
 def run(base=BASE, now=None, fetcher=fetch_public):
-    now = now or datetime.now(timezone.utc)
     config = json.loads((base/'machines.json').read_text(encoding='utf-8'))
     status_path = base/'publication_status.json'
     previous = json.loads(status_path.read_text(encoding='utf-8')) if status_path.exists() else None
@@ -118,6 +173,7 @@ def run(base=BASE, now=None, fetcher=fetch_public):
         payload, error = fetcher(), None
     except (requests.RequestException, ValueError) as exc:
         payload, error = None, exc
+    now = now or datetime.now(timezone.utc)
     status = observe(config, payload, now, previous, error)
     stamp = now.astimezone(timezone.utc).strftime('%H%M%S-%fZ')
     history = base/'history'/'publication-checks'/status['date']/(stamp+'.json')

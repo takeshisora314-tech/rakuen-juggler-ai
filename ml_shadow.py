@@ -255,7 +255,7 @@ def short_loss_report(base,cfg,records,target):
         path=base/'history'/'forecasts'/(str(day)+'.json')
         if path.exists():
             picks[day]=normal_picks(json.loads(path.read_text()),day,'myj6')
-    return my6_short_loss.run(cfg,records,target,picks)
+    return my6_short_loss.run_bands(cfg,records,target,picks)
 
 
 def run(base=BASE, target=None):
@@ -264,7 +264,9 @@ def run(base=BASE, target=None):
     target = target or datetime.now(JST).date()
     examples,actual = dataset(cfg,records,target)
     report = evaluate(base,cfg,target,examples,actual)
-    report['short_loss']=short_loss_report(base,cfg,records,target)
+    report['game_bands']=short_loss_report(base,cfg,records,target)
+    report['short_loss']=report['game_bands']['low']
+    print('GAME_BANDS',json.dumps(report['game_bands'],separators=(',',':')))
     print('SHORT_LOSS',json.dumps(report['short_loss'],separators=(',',':')))
     rankings,count = predict(examples,actual,target)
     solo, trained = predict(*my6_only(examples,actual),target)

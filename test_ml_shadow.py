@@ -238,3 +238,14 @@ class ShortLossTests(unittest.TestCase):
         self.assertEqual(group['other_mean'],200)
         self.assertEqual(group['other_rate'],66.7)
         self.assertEqual(group['lift'],-200)
+
+
+class GameBandTests(unittest.TestCase):
+    def test_disjoint_loss_bands(self):
+        from my6_short_loss import selected, BANDS
+        for games,key in [(0,None),(1,'low'),(1000,'low'),(1001,'mid'),
+                          (2000,'mid'),(2001,'high'),(3000,'high'),(3001,None)]:
+            for diff in (-1,0,1):
+                row=dict(games=games,difference=diff)
+                self.assertEqual([k for k,v in BANDS.items() if selected(row,v)],
+                                 [key] if key and diff<0 else [])

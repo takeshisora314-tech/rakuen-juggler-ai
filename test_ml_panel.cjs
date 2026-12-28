@@ -34,3 +34,9 @@ assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target)
 
 assert.match(render(report.target),/前日1〜1,000G/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/前日1〜1,000G/);
+
+for(const label of ['前日1,001〜2,000G','前日2,001〜3,000G']){
+  assert.ok(render(report.target).includes(label));
+  assert.ok(!context.shadowHTML({id:'mr',name:'mr'},report,report.target).includes(label));
+}
+assert.deepStrictEqual(report.game_bands.low,report.short_loss);

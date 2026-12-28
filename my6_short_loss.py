@@ -9,8 +9,11 @@ from forecast_engine import valid_record, record_index
 DAY = timedelta(days=1)
 
 
-def selected(row):
-    return 1 <= row['games'] <= 1000 and row['difference'] < 0
+BANDS = {'low': (1,1000), 'mid': (1001,2000), 'high': (2001,3000)}
+
+
+def selected(row,band=BANDS['low']):
+    return band[0] <= row['games'] <= band[1] and row['difference'] < 0
 
 
 def layout(config,day):
@@ -58,7 +61,7 @@ def aggregate(days):
     return out
 
 
-def run(cfg,records,target,normal_by_day):
+def run(cfg,records,target,normal_by_day,band=BANDS['low']):
     idx=record_index([r for r in records if r['model_id']=='myj6'
                       and str(target-90*DAY)<=r['date']<str(target) and valid_record(r)])
     groups=defaultdict(list)
@@ -76,7 +79,7 @@ def run(cfg,records,target,normal_by_day):
         if not all(prev.values()) or not all(today.values()):
             excluded.append([str(day),'missing'])
             continue
-        low=sorted((n for n in numbers if selected(prev[n])),key=lambda n:(prev[n]['difference'],n))
+        low=sorted((n for n in numbers if selected(prev[n],band)),key=lambda n:(prev[n]['difference'],n))
         others=sorted(numbers-set(low))
         def outcomes(nums):
             return [today[n]['difference'] for n in nums]
@@ -90,3 +93,8 @@ def run(cfg,records,target,normal_by_day):
         if ago<=21:
             groups['recent'].append(item)
     return dict(excluded=excluded,**{k:aggregate(groups[k]) for k in ('all','before','after','recent')})
+
+
+def run_bands(cfg,records,target,normal_by_day):
+    return {key:run(cfg,records,target,normal_by_day,band)
+            for key,band in BANDS.items()}

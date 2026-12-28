@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, unquote
 from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
 
@@ -42,6 +42,24 @@ def report_day(label, today):
 def public_url(url):
     parsed = urlparse(url)
     return parsed.scheme == "https" and parsed.netloc == "min-repo.com" and not parsed.fragment
+
+
+def archived_model_links(report, day, models, existing):
+    """Reuse only a previously observed public model query on a dated report."""
+    if not re.fullmatch(r'https://min-repo\.com/\d+/', report):
+        return {}
+    names = {m['model_id']: normalized(ALIASES.get(m['model_id'], m['name'])) for m in models}
+    found = {}
+    for row in existing:
+        mid = row.get('model_id')
+        if mid not in names or row.get('source') != 'min-repo' or not row.get('date','') < str(day):
+            continue
+        match = re.fullmatch(r'https://min-repo\.com/\d+/\?kishu=([^&#\s]+)', row.get('source_url') or '')
+        if not match or normalized(unquote(match[1])) != names[mid]:
+            continue
+        if mid not in found or found[mid][0] < row['date']:
+            found[mid] = (row['date'], report+'?kishu='+match[1])
+    return {names[mid]: pair[1] for mid, pair in found.items()}
 
 
 def available_reports(links, today):
@@ -279,6 +297,7 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                 raise PermissionError('Navigation left the approved source; stopped')
             if response and response.status >= 400:
                 raise PermissionError(f"HTTP {response.status}; no retry or bypass")
+            original_status = response.status if response else None
             raw_document = await response.text() if response else ''
             document_info = {'bytes': len(raw_document.encode()),
                              'script_count': raw_document.lower().count('<script'),
@@ -335,7 +354,9 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                                          'console_errors': console_errors[-5:],
                                          'document': document_info,
                                          'site_responses': site_responses[-10:]}
-                if document_info.get('reload_bytes') == 0 and not raw_document:
+                if (document_info.get('reload_bytes') == 0 and not raw_document
+                        and original_status == 200 and response and response.status == 200
+                        and page.url == url and not results['diagnostic']['body_excerpt'].strip()):
                     raise BrowserTimeout('Empty document before and after reload: ' + page.url.split('?')[0])
                 raise
             text = await page.locator("body").inner_text()
@@ -360,12 +381,25 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
             results["report_date"] = str(day)
             results['report_url'] = report
             report_ready = "() => Array.from(document.querySelectorAll('a')).some(a => a.search.includes('kishu='))"
+            async def report_links(url, date_key):
+                try:
+                    await visit(url, report_ready, from_link=True)
+                except BrowserTimeout as exc:
+                    if not str(exc).startswith('Empty document before and after reload:'):
+                        raise
+                    cached = archived_model_links(url, date_key, layout_on(config, date_key), existing)
+                    if not cached:
+                        raise
+                    results.setdefault('empty_report_dates', []).append(str(date_key))
+                    await asyncio.sleep(max(1, policy.crawl_delay(AGENT) or 0))
+                    return cached, True
+                heading = await page.locator('h1').inner_text()
+                if STORE not in heading or report_day(heading.replace(STORE, '').strip(), today) != date_key:
+                    raise ValueError('Report store/date mismatch')
+                return {normalized(x['text']): x['href'] for x in await links() if 'kishu=' in x['href']}, False
+
             if not results.get('backfill_only'):
-                await visit(report, report_ready, from_link=True)
-                heading = await page.locator("h1").inner_text()
-                if STORE not in heading or report_day(heading.replace(STORE, "").strip(), today) != day:
-                    raise ValueError("Report store/date mismatch")
-                model_links = {normalized(link["text"]): link["href"] for link in await links() if "kishu=" in link["href"]}
+                model_links, direct = await report_links(report, day)
                 observed = {}
                 for model in layout_on(config, day):
                     model_id = model["model_id"]
@@ -374,17 +408,19 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                         results["models"][model_id] = {"status": "unavailable", "reason": "Model link not found"}
                         continue
                     try:
-                        if page.url != report:
+                        if not direct and page.url != report:
                             await visit(report, report_ready, from_link=True)
-                        await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=True)
+                        await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=not direct)
+                        if direct and page.url != url:
+                            raise ValueError('Unexpected model redirect')
                         title = await page.locator("h1").inner_text()
                         if STORE not in title or report_day(title.replace(STORE, "").strip(), today) != day:
                             raise ValueError("Machine page store/date mismatch")
                         tables = await page.locator("table").evaluate_all("ts => ts.map(t => Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => c.textContent.trim())))")
-                        if observe_layout is not None:
+                        if not direct and observe_layout is not None:
                             observed[model_id] = parse_tables(tables, model, day, url, allow_partial=True,
                                                               observe_layout=True)
-                        rows = parse_tables(tables, model, day, url, allow_partial=True)
+                        rows = parse_tables(tables, model, day, url, allow_partial=not direct)
                         results["records"].extend(rows)
                         results["models"][model_id] = collection_result(rows, model)
                         if persist:
@@ -393,7 +429,7 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                         raise  # no alternate routes or retries after access restrictions
                     except (ValueError, BrowserTimeout) as error:
                         results["models"][model_id] = {"status": "error", "reason": str(error)}
-                if observe_layout is not None:
+                if not direct and observe_layout is not None:
                     changes = observe_layout(day, report, observed)
                     if changes:
                         results['layout_changes'] = changes
@@ -430,11 +466,7 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                 checkpoint[str(past_day)]={'status':'attempting','attempted_on':str(today)}
                 try:
                     await visit(SOURCES['min-repo'], "() => document.querySelector('h1') && Array.from(document.querySelectorAll('a')).some(a => /\\/\\d+\\/$/.test(a.pathname))")
-                    await visit(past_report, report_ready, from_link=True)
-                    heading = await page.locator('h1').inner_text()
-                    if STORE not in heading or report_day(heading.replace(STORE, '').strip(), today) != past_day:
-                        raise ValueError('Backfill store/date mismatch')
-                    model_links = {normalized(link['text']): link['href'] for link in await links()}
+                    model_links, direct = await report_links(past_report, past_day)
                     outcome = {'status': 'complete', 'models': {}}
                     results['backfill'][str(past_day)] = outcome
                     async def read_historical_model(model):
@@ -442,14 +474,16 @@ async def scrape(config, today, results, existing=(), persist=None, *, observe_l
                         url = model_links.get(normalized(ALIASES.get(model_id, model['name'])))
                         if not url:
                             return None
-                        if page.url != past_report:
+                        if not direct and page.url != past_report:
                             await visit(past_report, report_ready, from_link=True)
-                        await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=True)
+                        await visit(url, "() => Array.from(document.querySelectorAll('table')).some(t => {const r=t.querySelector('tr');return r && r.textContent.includes('台番') && r.textContent.includes('BB') && r.textContent.includes('RB');})", from_link=not direct)
+                        if direct and page.url != url:
+                            raise ValueError('Unexpected model redirect')
                         heading = await page.locator('h1').inner_text()
                         if STORE not in heading or report_day(heading.replace(STORE, '').strip(), today) != past_day:
                             raise ValueError('Historical machine page store/date mismatch')
                         tables = await page.locator('table').evaluate_all("ts => ts.map(t => Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => c.textContent.trim())))")
-                        return parse_tables(tables, model, past_day, url, allow_partial=True)
+                        return parse_tables(tables, model, past_day, url, allow_partial=not direct)
                     await collect_history_models(needed,read_historical_model,results['records'],outcome,persist)
                     checkpoint[str(past_day)]={'status':outcome['status'],'attempted_on':str(today)}
                     if persist:

@@ -22,3 +22,10 @@ ctx.DATA.provisional_answers[0].models.mr={status:'backup',results:[
 assert.match(ctx.provisionalResults('mr'),/50.0％/);
 assert.match(ctx.provisionalResults('mr'),/100枚（パチナビ）/);
 assert.match(ctx.provisionalResults('mr'),/-100枚（みんレポ）/);
+
+ctx.DATA.pairedFallback={as_of:day,saved:{mr:{first:day,last:day,days:1,normal:{hits:1,total:3,mean:20},fallback:{hits:2,total:3,mean:50}}}};
+assert.match(ctx.pairedFallbackHTML('mr'),/66.7％/);
+assert.match(ctx.pairedFallbackHTML('mr'),/33.3％/);
+
+ctx.DATA.pairedFallback.as_of='2100-01-01';
+assert.equal(ctx.pairedFallbackHTML('mr'),'');

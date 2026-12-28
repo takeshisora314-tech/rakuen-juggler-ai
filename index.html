@@ -221,6 +221,22 @@ function provisionalHTML(model,forecast,item) {
     '<p class="small">パチナビ '+safe(p.source_date)+'の回転数・差枚と最大90日間の履歴を使用。直近3有効日の凹みと前日マイナス時の低稼働を重視し、BB・RBは使用していません。通常の的中率集計からは除外します。</p>'+
     picks.slice(0,10).map((r,i)=>'<div class="row"><div class="no">'+(i+1)+'位　'+safe(r.number)+'番台</div><div class="small">前日 '+safe(r.games)+'G ／ '+safe(r.difference)+'枚</div></div>').join('')+'</section>';
 }
+function pairedFallbackHTML(id) {
+  const report=DATA?.pairedFallback;
+  if(!report || !report.as_of || report.as_of>todayJST()) return '';
+  let html='<h4>通常予想と暫定方式の比較</h4><p class="small">同じ機種・同じ日の上位3台で比較。差枚がプラスなら的中。各方式とも3台分の実績が揃った日のみ集計します。</p>';
+  for(const [mode,label] of [['saved','朝に両方式を保存'],['replay','過去の通常予想と暫定方式の再計算']]){
+    const s=report[mode]?.[id];
+    if(!s?.days){html+='<p class="small">'+label+'：比較できる日がありません。</p>';continue;}
+    html+='<p><b>'+label+'（'+safe(s.days)+'日）</b><br>'+safe(s.first)+' 〜 '+safe(s.last);
+    for(const [key,name] of [['normal','通常'],['fallback','暫定']]){
+      const r=s[key];
+      html+='<br>'+name+'　'+(100*r.hits/r.total).toFixed(1)+'％（'+safe(r.hits)+'/'+safe(r.total)+'台）　平均 '+safe(r.mean)+'枚';
+    }
+    html+='</p>';
+  }
+  return html+'<p class="small">集計日 '+safe(report.as_of)+'。暫定方式は保存実績の回転数と差枚で計算。比較結果による自動切り替えはありません。</p>';
+}
 function provisionalResults(id) {
   const days=(DATA?.provisional_answers || []).filter(d=>d.models?.[id]);
   if(!days.length) return '';
@@ -317,7 +333,7 @@ function drawForecast(model) {
     const s=e.models[model.id].strategies.balanced;
     evaluationHTML += `<p>${safe(e.date)}：プラス${safe(s.positive_count)}/${safe(s.count)}台 · 平均差枚${safe(s.mean_difference)}枚 · 同条件全台平均との差${safe(s.lift_vs_eligible_mean)}枚</p>`;
   }
-  evaluationPanel.innerHTML = evaluationHTML + '</details>' + provisionalResults(model.id);
+  evaluationPanel.innerHTML = evaluationHTML + '</details>' + provisionalResults(model.id) + pairedFallbackHTML(model.id);
 }
 function expectedAnswerDay(now = new Date()) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Tokyo',hour:'2-digit',hourCycle:'h23'}).format(now));
@@ -463,6 +479,15 @@ function drawPublication() {
   html+=`<p class="small">監視対象日：${safe(status.date)}<br>最終確認：${safe(format(status.checked_at))}（日本時間）</p>`;
   const current=status.date===date;
   const matches=status.snapshot_id && status.snapshot_id===DATA?.forecast?.snapshot_id;
+  if(current && status.coverage) {
+    html+='<p class="small">機種別の公開確認（日本時間）</p>';
+    for(const [key,item] of Object.entries(status.coverage)){
+      const label=CONFIG?.models?.find(m=>m.id===key)?.name||key;
+      html+='<p class="small">'+safe(label)+'　'+(item.mode==='normal'?'通常':item.mode==='fallback'?'暫定':'公開未確認')+
+        (item.first_seen?'　'+safe(format(item.first_seen))+(item.on_time?' 締切前に確認':' 締切前は未確認'):'')+'</p>';
+    }
+    html+='<p class="small">以下は通常予想の確認状況です。</p>';
+  }
   if(!current) html+='<p>過去日の監視記録です。今日の公開状態は未確認です。</p>';
   else if(status.status==='available' && !matches) html+='<p>監視結果と現在の予想が一致しません。最新の公開確認待ちです。</p>';
   else html+=`<p>${safe(labels[status.status] || '確認待ち')}<br>${safe(deadline[status.deadline_status] || '期限内公開は未確認')}</p>`;
@@ -472,7 +497,7 @@ function drawPublication() {
     else if(status.input_status==='previous_day_reflected') html+='<p class="small">予想ありの全機種で、使用実績日が前日であることを確認済みです。</p>';
     else html+='<p class="small">前日実績の反映状況は未確認です。</p>';
   }
-  panel.innerHTML=html+'<p class="small">朝の再試行後と8:35に公開JSONを監視します（実行遅延あり）。Safari実機での表示確認・高設定予想の的中確認ではありません。</p>';
+  panel.innerHTML=html+'<p class="small">朝の再試行後と8:45・8:55に公開JSONを監視します（実行遅延あり）。Safari実機での表示確認・高設定予想の的中確認ではありません。</p>';
 }
 
 function drawGrapes() {
@@ -553,13 +578,14 @@ function refreshSavedData(force=false) {
   status.textContent='公開データを確認中…';
   refreshInFlight=(async()=>{
     try {
-      const results=await Promise.allSettled(['machines.json','data.json','publication_status.json','evaluation_report.json','answer_status.json'].map(path=>fetchJSON(path)));
+      const results=await Promise.allSettled(['machines.json','data.json','publication_status.json','evaluation_report.json','answer_status.json','paired_fallback.json'].map(path=>fetchJSON(path)));
       const [configResult,dataResult]=results;
       if(configResult.status!=='fulfilled' || dataResult.status!=='fulfilled') throw new Error('Required data unavailable');
       const nextConfig=configResult.value,nextData=dataResult.value;
       if(!Array.isArray(nextConfig?.models) || !Array.isArray(nextData?.machine_records)) throw new Error('Invalid public data');
       activeModels(nextConfig,dateInput.value || todayJST());
       CONFIG=nextConfig; DATA=nextData;
+      DATA.pairedFallback=results[5]?.value;
       [PUBLICATION,REPORT,ANSWERS]=results.slice(2).map(result=>result.status==='fulfilled'?result.value:null);
       if(followToday) dateInput.value=todayJST();
       draw(); drawSources(); drawPublication(); drawAnswers();

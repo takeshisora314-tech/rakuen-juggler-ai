@@ -223,7 +223,7 @@ function provisionalHTML(model,forecast,item) {
 }
 function pairedFallbackHTML(id) {
   const report=DATA?.pairedFallback;
-  if(!report) return '';
+  if(!report || !report.as_of || report.as_of>todayJST()) return '';
   let html='<h4>通常予想と暫定方式の比較</h4><p class="small">同じ機種・同じ日の上位3台で比較。差枚がプラスなら的中。各方式とも3台分の実績が揃った日のみ集計します。</p>';
   for(const [mode,label] of [['saved','朝に両方式を保存'],['replay','過去の通常予想と暫定方式の再計算']]){
     const s=report[mode]?.[id];

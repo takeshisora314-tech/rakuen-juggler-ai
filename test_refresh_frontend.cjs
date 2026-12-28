@@ -16,15 +16,15 @@ const context=vm.createContext({document:doc,window:{addEventListener(t,f){winEv
 vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/load\(\);\s*$/,''),context);
 const evaluate=s=>vm.runInContext(s,context);
 (async()=>{
-  await evaluate('load()');assert.equal(calls.length,5);assert.equal(evaluate('DATA.version'),1);
+  await evaluate('load()');assert.equal(calls.length,6);assert.ok(calls.some(p=>p.startsWith("paired_fallback.json?")));assert.equal(evaluate('DATA.version'),1);
   assert.match(get('data-refresh-status').textContent,/表示データの確認/);
   evaluate("current='myj5';followToday=false;dateInput.value='2026-10-30';selectedResultDay='2026-10-29';");
   version=2;clock+=65000;docEvents.visibilitychange();winEvents.pageshow();winEvents.focus();
   await evaluate('refreshInFlight');
-  assert.equal(calls.length,10);assert.equal(evaluate('DATA.version'),2);
+  assert.equal(calls.length,12);assert.equal(evaluate('DATA.version'),2);
   assert.equal(evaluate('current'),'myj5');assert.equal(get('layout-date').value,'2026-10-30');
   assert.equal(evaluate('selectedResultDay'),'2026-10-29');
-  winEvents.focus();assert.equal(calls.length,10); // Focus/visibility duplicates are throttled.
+  winEvents.focus();assert.equal(calls.length,12); // Focus/visibility duplicates are throttled.
   failData=true;clock+=65000;winEvents.focus();await evaluate('refreshInFlight');
   assert.equal(evaluate('DATA.version'),2);assert.match(get('data-refresh-status').textContent,/前回読み込んだデータ/);
   failData=false;failOptional=true;version=3;clock+=65000;winEvents.focus();await evaluate('refreshInFlight');
@@ -35,7 +35,7 @@ const evaluate=s=>vm.runInContext(s,context);
   winEvents.pageshow();await evaluate('refreshInFlight');assert.equal(get('layout-date').value,evaluate('todayJST()'));
   const timers=[];context.setTimeout=fn=>{timers.push(fn);return timers.length;};context.clearTimeout=()=>{};
   context.fetch=(path,{signal})=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('timed out'))));
-  const stalled=evaluate('refreshSavedData(true)');assert.equal(timers.length,5);
+  const stalled=evaluate('refreshSavedData(true)');assert.equal(timers.length,6);
   timers.forEach(fn=>fn());assert.equal(await stalled,false);
   assert.equal(evaluate('DATA.version'),3);assert.equal(evaluate('refreshInFlight'),null);
   console.log('Resume refresh: latest payload, preserved selection, deduplication, offline retention, optional failure, hidden state and next-day follow passed.');

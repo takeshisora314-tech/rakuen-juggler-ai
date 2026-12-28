@@ -45,28 +45,18 @@ jobs:
                   print('STATUS',url,res.status,len(res.body()))
                   return res.ok
               day='2026-12-27'
-              try:
-                  p=browser.new_page(locale='ja-JP',timezone_id='Asia/Tokyo')
-                  if visit('https://slo-navi.com/hall/12161/'):
-                      dates=re.findall(r'2026/\d\d/\d\d',p.locator('body').inner_text())
-                      print('LATEST',max(dates,default='none'))
-                      for date in [day,'2026-11-28']:
-                          try:
-                              ok=visit('https://slo-navi.com/data/'+date+'-12161/')
-                          except Exception as err:
-                              print('ERROR',date,str(err).splitlines()[0])
-                              continue
-                          if not ok:
-                              continue
-                          label=p.title()+' '+p.locator('body').inner_text()[:250]
-                          jp='%d年%d月%d日'%tuple(map(int,date.split('-')))
-                          if (date.replace('-','/') not in label and jp not in label) or '上新屋' not in label:
-                              print('DATE_OR_HALL_MISMATCH',date)
-                              continue
-                          rows=[r for r in table(p) if len(r)>=6 and 'ジャグ' in r[0] and r[1].strip().isdigit()]
-                          print('TABLE',date,len(rows),len(set(r[1] for r in rows)))
-                          for key,name in models.items():
-                              report(date,key,[r[1:] for r in rows if r and name in r[0]])
-              except Exception as e: print('ERROR slo-navi',str(e).splitlines()[0])
+              if visit('https://pekasen.com/store/shizuoka-22021009'):
+                  body=p.locator('body').inner_text()
+                  print('LATEST',re.findall(r'2026年\d+月\d+日',body)[:1])
+                  if '楽園上新屋店' in body and '2026年12月27日' in body:
+                      rows=table(p)
+                      filtered=[r for r in rows if len(r)>=6 and r[0].strip().isdigit() and r[2].strip().isdigit() and r[3].strip().isdigit()]
+                      print('RESULT count/unique',len(filtered),len(set(r[0] for r in filtered)))
+                      for key in models:
+                          path=Path('history/machines') / day / (key+'.json')
+                          if not path.exists(): continue
+                          ref={v['number']:[v['games'],v['bb'],v['rb']] for v in json.loads(path.read_text())}
+                          sample={int(r[0]):[int(x.replace(',','')) for x in r[1:4]] for r in filtered if int(r[0]) in ref}
+                          print('RESULT',key,len(ref),len(sample),'G BB RB',[sum(ref[n][i]==v[i] for n,v in sample.items()) for i in range(3)])
               browser.close()
           PY

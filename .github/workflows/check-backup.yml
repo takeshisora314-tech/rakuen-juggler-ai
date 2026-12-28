@@ -1,0 +1,78 @@
+name: Check alternative Juggler data (read only)
+on:
+  push:
+    branches: [test/backup-sources-20261228]
+    paths: [.github/workflows/check-backup.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q playwright
+      - name: Compare public tables without saving machine data
+        run: |
+          python - <<'PY'
+          import json, re, shutil
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          models = dict(zip('myj6 neoim gogo3 funky2 happy8 girls mr ultra'.split(),
+              'マイジャグ ネオアイム ゴーゴージャグ ファンキージャグ ハッピージャグ ジャグラーガール ミスタージャグ ウルトラミラクルジャグ'.split()))
+          def report(day, key, rows):
+              data = {}
+              for row in rows:
+                  try:
+                      n,g,d,b,r = [int(x.replace(',','').strip()) for x in row[:5]]
+                  except ValueError:
+                      continue
+                  data[n] = [g,d,b,r]
+              path = Path('history/machines') / day / (key+'.json')
+              saved = {x['number']: [x[k] for k in ('games','difference','bb','rb')] for x in json.loads(path.read_text())} if path.exists() else {}
+              common = saved.keys() & data.keys()
+              print('RESULT',day,key,'rows',len(data),'bonus_nonzero',sum(bool(b or r) for g,d,b,r in data.values()),'saved',len(saved),'common',len(common),'matches_G_D_BB_RB',[sum(data[n][i]==saved[n][i] for n in common) for i in range(4)])
+          def table(p):
+              return p.locator('table tr').evaluate_all("rs=>rs.map(r=>Array.from(r.cells,c=>c.innerText.trim()))")
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              p = browser.new_page(locale='ja-JP',timezone_id='Asia/Tokyo')
+              p.set_default_timeout(7000)
+              def visit(url):
+                  res=p.goto(url,wait_until='domcontentloaded',timeout=30000)
+                  print('STATUS',url,res.status,len(res.body()))
+                  return res.ok
+              day='2026-12-27'
+              try:
+                  if visit('https://pachinavi.net/data/hall/ab9cc8a7413d/'):
+                      p.get_by_role('heading',name='2026年12月').wait_for()
+                      p.get_by_role('button',name=re.compile('^27 ')).click()
+                      p.get_by_role('heading',name=re.compile('^12/27')).wait_for()
+                      for key,name in models.items():
+                          try:
+                              btn=p.get_by_role('button',name=re.compile('^'+name))
+                              btn.click()
+                              p.get_by_role('heading',name=re.compile('^'+name+'.*台番別')).wait_for()
+                              more=p.get_by_role('button',name=re.compile('残り.*台を見る'))
+                              if more.count(): more.click()
+                              report(day,key,table(p))
+                          except Exception as e: print('ERROR',key,str(e).splitlines()[0])
+              except Exception as e: print('ERROR pachinavi',str(e).splitlines()[0])
+              try:
+                  if visit('https://slo-navi.com/hall/12161/'):
+                      dates=re.findall(r'2026/\d\d/\d\d',p.locator('body').inner_text())
+                      print('LATEST',max(dates,default='none'))
+                      for date in [day,'2026-11-28']:
+                          if not visit('https://slo-navi.com/data/'+date+'-12161/'):
+                              continue
+                          if date.replace('-','/') not in p.locator('body').inner_text() or '上新屋' not in p.locator('body').inner_text():
+                              print('DATE_OR_HALL_MISMATCH',date)
+                              continue
+                          rows=table(p)
+                          for key,name in models.items():
+                              report(date,key,[r[1:] for r in rows if r and name in r[0]])
+              except Exception as e: print('ERROR slo-navi',str(e).splitlines()[0])
+              browser.close()
+          PY

@@ -1,0 +1,38 @@
+name: Verify morning inputs without publication
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-collection.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest test_blank_reports test_machine_collector test_forecast_engine test_collection_runner
+      - run: python -m playwright install chromium --only-shell
+      - name: Check live inputs in disposable workspace
+        run: |
+          python - <<'PY'
+          from run_collection import run
+          from forecast_engine import morning_input_readiness
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import json
+          result = run()['result']
+          today = datetime.now(ZoneInfo('Asia/Tokyo')).date()
+          data = json.load(open('data.json'))
+          ready = morning_input_readiness(json.load(open('machines.json')),data['machine_records'],str(today))
+          print('Morning input check',ready['previous_date'],ready['waiting_models'],result.get('reason'))
+          if not ready['ready']:
+              raise SystemExit('Some inputs are missing')
+          PY

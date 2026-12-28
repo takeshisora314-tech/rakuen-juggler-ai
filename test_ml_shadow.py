@@ -290,3 +290,22 @@ class RegLossLimitTests(unittest.TestCase):
         self.assertIn('140',keys(1,-1,0,1))
         for row in [keys(0),keys(300,0),keys(300,-500),keys(300,-2,1,1),keys(300,-1,2,1)]:
             self.assertEqual(row,[])
+
+
+class LowerRankTests(unittest.TestCase):
+    def test_stability_and_boundaries(self):
+        from my6_lower import rerank, MODES
+        order = list(range(1,14))
+        prev = {n:dict(games=500,bb=1,rb=2,difference=-1) for n in order}
+        for n in (9,11):
+            prev[n]['games']=420
+        prev[1]['difference']=prev[4]['difference']=2000
+        prev[12].update(games=300,difference=499)
+        for m in MODES:
+            result=rerank(order,prev,m)
+            self.assertEqual(result[:3],[1,2,3])
+            self.assertEqual(sorted(result),order)
+        self.assertEqual(rerank(order,prev,'within')[3:10],[9,4,5,6,7,8,10])
+        self.assertEqual(rerank(order,prev,'reg')[3:10],[9,11,4,5,6,7,8])
+        self.assertEqual(rerank(order,prev,'both')[3:10],[9,11,5,6,7,8,10])
+        self.assertEqual(rerank(order,prev,'wide_both')[3:10],[9,11,12,5,6,7,8])

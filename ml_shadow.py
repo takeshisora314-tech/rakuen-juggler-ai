@@ -1,4 +1,5 @@
 """Research only. Rolling next-day classification and regression. No production writes."""
+import my6_lower
 import my6_store
 import my6_short_loss
 import my6_combined
@@ -269,6 +270,7 @@ def run(base=BASE, target=None):
     report['short_loss']=report['game_bands']['low']
     print('GAME_BANDS',json.dumps(report['game_bands'],separators=(',',':')))
     print('SHORT_LOSS',json.dumps(report['short_loss'],separators=(',',':')))
+    write_json(base/'my6_lower_preview.json',my6_lower.trial(base,cfg,records,target,normal_picks))
     combined = my6_combined.run(cfg,records,target)
     write_json(base/'my6_combined_preview.json',combined)
     for key,value in combined.items():

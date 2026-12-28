@@ -238,8 +238,9 @@ function provisionalResults(id) {
     const rows=item.results;
     let html='<p>'+safe(d.date)+'<br>上位3台　'+stats(rows.slice(0,3));
     if(rows.length>3) html+='<br>4〜10位　'+stats(rows.slice(3,10));
+    if(item.status==='backup') html+='<br>パチナビの差枚で補完中。通常実績が揃ったら再集計します。';
     return html+'</p><details><summary>台別の差枚</summary>'+rows.map((r,i)=>
-      '<p>'+(i+1)+'位　'+safe(r.number)+'番台　'+(Number.isInteger(r.difference)?safe(r.difference)+'枚':'実績待ち')+'</p>').join('')+'</details>';
+      '<p>'+(i+1)+'位　'+safe(r.number)+'番台　'+(Number.isInteger(r.difference)?safe(r.difference)+'枚'+(r.source==='pachinavi'?'（パチナビ）':r.source==='min-repo'?'（みんレポ）':''):'実績待ち')+'</p>').join('')+'</details>';
   }
   return '<h4>暫定予想の答え合わせ</h4><p class="small">差枚がプラスなら的中。通常予想の成績には含めません。各順位帯の実績が揃うまで集計を保留します。</p>'+
     show(days[0])+(days.length>1?'<details><summary>以前の暫定予想</summary>'+days.slice(1).map(show).join('')+'</details>':'');

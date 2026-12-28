@@ -21,7 +21,7 @@ def rerank(rows, prior, ai=False):
 def add(log, day, rows, prior, truth, ai=False):
     pair = rerank(rows,prior,ai)
     if pair and all(n in truth for group in pair for n in group):
-        log[day] = (pair, truth)
+        log[day] = (pair, truth, [n for n in pair[0] if prior[n]>=2000])
 
 
 def summarize(log, days):
@@ -32,9 +32,11 @@ def summarize(log, days):
     for i,key in enumerate(('base','penalty')):
         vals = [log[d][1][n] for d in days for n in log[d][0][i]]
         result[key] = dict(count=len(vals),hits=sum(x>0 for x in vals),mean=round(mean(vals),1))
+    result['exposed_days'] = sum(bool(log[d][2]) for d in days)
+    result['exposed_picks'] = sum(len(log[d][2]) for d in days)
     swaps = []
     for day in days:
-        (a,b),truth = log[day]
+        (a,b),truth = log[day][:2]
         removed = [n for n in a if n not in b]
         added = [n for n in b if n not in a]
         if removed:

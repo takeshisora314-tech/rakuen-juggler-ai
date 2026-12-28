@@ -196,8 +196,8 @@ class PenaltyTests(unittest.TestCase):
     def test_paired_scoring(self):
         from my6_penalty import report
         d=date(2026,12,27)
-        swapped=(([1,2,3],[4,2,3]),{1:-100,2:0,3:100,4:500})
-        reordered=(([1,2,3],[2,1,3]),swapped[1])
+        swapped=(([1,2,3],[4,2,3]),{1:-100,2:0,3:100,4:500},[1])
+        reordered=(([1,2,3],[2,1,3]),swapped[1],[1])
         r=report({d:swapped,d-DAY:reordered},{d:reordered},d+DAY)
         self.assertEqual(r['normal_all']['days'],2)
         self.assertEqual(r['normal']['days'],1)

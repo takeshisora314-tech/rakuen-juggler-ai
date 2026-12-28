@@ -261,3 +261,18 @@ class CombinedTests(unittest.TestCase):
                 (360,2,499,'180','gain'),(361,2,500,'slow','P500'),
                 (8000,50,1000,'160','P1000'),(10,1,2000,'140','P2000')]:
             self.assertEqual(group(dict(games=g,bb=b//2,rb=b-b//2,difference=d)),(rate,bucket))
+
+
+class BonusMixTests(unittest.TestCase):
+    def test_ratio_boundaries(self):
+        from my6_combined import mix_keys
+        def keys(g,b,r,d):
+            return mix_keys(dict(games=g,bb=b,rb=r,difference=d))
+        self.assertIn('REG60:loss',keys(700,2,3,-499))
+        self.assertIn('BBunder60:gain',keys(1260,5,4,499))
+        self.assertIn('equal:zero',keys(280,1,1,0))
+        self.assertIn('BB60',keys(1,1,0,1))
+        self.assertEqual(keys(701,2,3,-499),[])
+        self.assertEqual(keys(700,2,3,-500),[])
+        self.assertEqual(keys(700,2,3,500),[])
+        self.assertEqual(keys(0,0,0,0),[])

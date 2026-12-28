@@ -18,10 +18,24 @@ def group(row):
     return rate, bucket
 
 
+def mix_keys(row):
+    if group(row)[0] != '140' or abs(row['difference']) >= 500:
+        return []
+    bb, rb = row['bb'], row['rb']
+    side = 'BB' if bb > rb else 'REG' if rb > bb else 'equal'
+    sign = group(row)[1]
+    keys = ['all', side, sign, side+':'+sign]
+    if bb != rb:
+        band = side + ('60' if 5*max(bb,rb) >= 3*(bb+rb) else 'under60')
+        keys.extend([band, band+':'+sign])
+    return keys
+
+
 def run(cfg,records,target):
     idx = record_index([r for r in records if r['model_id']=='myj6'
                         and str(target-90*DAY)<=r['date']<str(target) and valid_record(r)])
     cells = defaultdict(list)
+    mix = defaultdict(list)
     days = []
     for ago in range(89,0,-1):
         day = target-ago*DAY
@@ -34,7 +48,10 @@ def run(cfg,records,target):
         values = {n:idx[str(day),'myj6',n]['difference'] for n in sorted(nums)}
         avg = mean(values.values())
         for n,v in values.items():
-            rate,bucket = group(idx[str(day-DAY),'myj6',n])
+            prev = idx[str(day-DAY),'myj6',n]
+            rate,bucket = group(prev)
+            for key in mix_keys(prev):
+                mix[key].append((ago,v,v-avg))
             for key in ('all','rate:'+rate,'diff:'+bucket,rate+':'+bucket):
                 cells[key].append((ago,v,v-avg))
     def summarize(rows):
@@ -44,6 +61,9 @@ def run(cfg,records,target):
                           vs_all=round(mean(x for _,_,x in rows),1))
         return result
     return dict(target=str(target),days=days,
+                mix={k:dict(full=summarize(rows),
+                            recent=summarize([r for r in rows if r[0]<=21]))
+                     for k,rows in sorted(mix.items())},
                 cells={k:dict(full=summarize(rows),
                               recent=summarize([r for r in rows if r[0]<=21]))
                        for k,rows in sorted(cells.items())})

@@ -284,6 +284,10 @@ def run(base=BASE, now=None):
         raise ValueError('Timezone-aware execution time required')
     config = json.loads((base/'machines.json').read_text(encoding='utf-8'))
     data = json.loads((base/'data.json').read_text(encoding='utf-8'))
+    # Saved-only retries can run before the next network collection.
+    # Import verified missing records without replacing existing facts.
+    from collect_machines import recover_recent_archives
+    recover_recent_archives(base, config, data, now.astimezone(ZoneInfo(config['timezone'])).date())
     records = data.get('machine_records', [])
     newly_saved_snapshot = None
     local = now.astimezone(ZoneInfo(config['timezone']))

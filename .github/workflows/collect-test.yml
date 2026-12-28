@@ -96,6 +96,11 @@ jobs:
         continue-on-error: true
         run: timeout 45s python provisional.py
 
+      - name: Score provisional forecasts separately
+        if: steps.late-retry.outputs.skip != 'true'
+        continue-on-error: true
+        run: python provisional_answers.py
+
       - name: Record explicit answer-check status
         if: steps.late-retry.outputs.skip != 'true'
         continue-on-error: true

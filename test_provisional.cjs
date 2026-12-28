@@ -9,3 +9,10 @@ assert.match(display('waiting_for_results'),/210番台/);
 assert.equal(display('ready'),'');
 ctx.DATA.provisional.date='2000-01-01';
 assert.equal(display('waiting_for_results'),'');
+
+ctx.DATA.provisional_answers=[{date:day,models:{mr:{status:'pending',results:[10,0,-1,null].map((difference,i)=>({number:210+i,difference}))}}}];
+assert.match(ctx.provisionalResults('mr'),/33.3％（1\/3台）・平均差枚 3枚/);
+assert.match(ctx.provisionalResults('mr'),/実績待ち（0\/1台）/);
+assert.equal(ctx.provisionalResults('girls'),'');
+ctx.DATA.provisional_answers[0].models.mr={status:'replaced'};
+assert.doesNotMatch(ctx.provisionalResults('mr'),/的中率/);

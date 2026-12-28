@@ -14,3 +14,6 @@ if(report.rankings.myj6)assert.match(render(report.target),/プラス推定/);
 report.rankings.myj6=[];
 assert.match(render(report.target),/不足しています/);
 console.log('ML preview verified');
+
+if(report.my6_study.all.days)assert.match(render(report.target),/順位合計/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/順位合計/);

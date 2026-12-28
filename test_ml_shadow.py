@@ -61,3 +61,35 @@ class ShadowTests(unittest.TestCase):
         self.assertFalse(normal_picks(snap,self.target,'mr'))
         snap['snapshot_id']=snapshot_id(snap)
         self.assertFalse(normal_picks(snap,self.target,'mr'))
+
+
+from datetime import date
+import unittest
+from my6_trial import alternatives, evaluate_days
+
+
+class My6TrialTests(unittest.TestCase):
+    def test_rank_sum(self):
+        nums = [1,2,3,4,5]
+        item = dict(selection=dict(strategy='balanced'),
+                    rankings={'balanced':[dict(number=n) for n in nums]})
+        ml = [dict(number=n) for n in [6,4,1,2,3,5]]
+        choices = alternatives(item,ml,nums[:3])
+        self.assertEqual(choices['restricted'],[4,1,2])
+        self.assertEqual(choices['blend'],[1,2,4])
+        self.assertEqual(choices['ml'],[6,4,1])
+        self.assertIsNone(alternatives(item,ml[:-1],nums[:3]))
+        self.assertIsNone(alternatives(item,ml+ml[:1],nums[:3]))
+        self.assertIsNone(alternatives(item,ml,[3,2,1]))
+
+    def test_periods(self):
+        picks=dict(normal=[1,2,3],ml=[2,3,4],restricted=[2,3,4],blend=[2,3,4])
+        truth={1:-300,2:0,3:0,4:300}
+        rows=[(date(2026,11,9),20,picks,truth),(date(2026,12,7),39,picks,truth)]
+        report=evaluate_days(rows,date(2026,12,28))
+        self.assertEqual(report['recent']['days'],1)
+        self.assertEqual(report['before']['days'],1)
+        self.assertEqual(report['after']['days'],1)
+        self.assertEqual(report['all']['normal']['hits'],0)
+        self.assertEqual(report['all']['blend']['hits'],2)
+        self.assertEqual(report['all']['blend_delta']['mean'],200)

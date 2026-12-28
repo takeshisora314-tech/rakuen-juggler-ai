@@ -11,6 +11,19 @@ function shadowHTML(model,report,today) {
     }
     html+='<p class="small">機種全体の平均差枚 '+safe(s.all_mean)+'枚。過去の朝予想との再計算比較です。</p>';
   } else html+='<p>比較できる実績がありません。</p>';
+  if(id==='myj6' && report.my6_study){
+    html+='<h4>マイ6の候補と順位の比較</h4><p class="small">同じ日の上位3台を比較。候補限定は通常方式の対象台に絞った機械学習、順位合計は両方式の順位を足して小さい順です。</p>';
+    for(const [period,title] of [['all','全期間'],['before','20台時'],['after','39台時'],['recent','直近21暦日']]){
+      const block=report.my6_study[period];
+      if(!block?.days)continue;
+      html+='<details><summary>'+title+'（'+safe(block.days)+'日）</summary><p class="small">'+safe(block.first)+' 〜 '+safe(block.last)+'</p>';
+      for(const [key,label] of [['normal','通常'],['ml','機械学習'],['restricted','候補限定'],['blend','順位合計']]){
+        const a=block[key];
+        html+='<p>'+label+'　'+(100*a.hits/a.count).toFixed(1)+'％（'+safe(a.hits)+'/'+safe(a.count)+'台） 平均 '+safe(a.mean)+'枚</p>';
+      }
+      html+='</details>';
+    }
+  }
   const rows=report.rankings[id]||[];
   if(report.target!==today) return html+'<p>本日分の試算はありません。</p>';
   if(!rows.length) return html+'<p>前日実績または学習履歴が不足しています。</p>';

@@ -1,4 +1,5 @@
 """Research only. Rolling next-day classification and regression. No production writes."""
+from my6_trial import alternatives, evaluate_days
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -102,6 +103,7 @@ def normal_picks(snap, day, key):
 def evaluate(base, cfg, target, examples, actual):
     paired = defaultdict(list)
     errors = []
+    trials = []
     for day in sorted(examples):
         if day>=target:
             continue
@@ -129,6 +131,10 @@ def evaluate(base, cfg, target, examples, actual):
             ml = [r['number'] for r in rows[:3]]
             if not all(len(set(group))==3 and set(group)<=set(truth) for group in (normal,ml)):
                 continue
+            if k == 'myj6':
+                choices = alternatives(snap['models'][k],rows,normal)
+                if choices:
+                    trials.append((day,len(m['numbers']),choices,truth))
             paired[k].append((str(day),[truth[n] for n in normal],[truth[n] for n in ml],mean(truth.values())))
     def summarize(days):
         result = dict(days=len(days), first=days[0][0],last=days[-1][0],
@@ -139,7 +145,9 @@ def evaluate(base, cfg, target, examples, actual):
         return result
     metrics = dict(zip(('brier','baseline_brier','mae','baseline_mae'),
                        [round(mean(col),6) for col in zip(*errors)]))
-    return dict(paired={k:summarize(v) for k,v in paired.items()},
+    study = evaluate_days(trials,target)
+    print('MY6_STUDY',json.dumps(study,separators=(',',':')))
+    return dict(my6_study=study,paired={k:summarize(v) for k,v in paired.items()},
                 overall=summarize(sorted(sum(paired.values(),[]))) if paired else {},
                 evaluated_rows=len(errors),metrics=metrics)
 

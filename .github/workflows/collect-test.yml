@@ -91,6 +91,11 @@ jobs:
         if: steps.late-retry.outputs.skip != 'true'
         run: python forecast_engine.py
 
+      - name: Add separate provisional rankings for missing morning models
+        if: steps.late-retry.outputs.skip != 'true'
+        continue-on-error: true
+        run: timeout 45s python provisional.py
+
       - name: Record explicit answer-check status
         if: steps.late-retry.outputs.skip != 'true'
         continue-on-error: true

@@ -13,4 +13,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install -q -r requirements.txt
-      - run: python -u replay_provisional.py
+      - run: python -m unittest test_provisional test_forecast_engine test_morning_window test_collection_runner
+      - run: node test_provisional.cjs && node test_frontend.cjs && node test_answer_frontend.cjs
+      - run: python -u replay_provisional.py --check-source

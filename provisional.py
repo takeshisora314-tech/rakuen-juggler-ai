@@ -44,7 +44,7 @@ def fetch(day):
             p.get_by_role('button', name='前の月').click()
         p.get_by_role('heading', name=month, exact=True).wait_for()
         p.get_by_role('button', name=re.compile(f'^{day.day} ')).click()
-        p.get_by_role('heading', name=f'{day.month}/{day.day}(').wait_for()
+        p.get_by_role('heading', name=re.compile(f'^0?{day.month}.0?{day.day}[(]')).wait_for()
         if 'd='+day.isoformat() not in p.url:
             raise ValueError('Day mismatch')
         found = {}
@@ -140,17 +140,21 @@ def run(base=BASE, clock=lambda:datetime.now(JST), collect=fetch):
         picks = rank(hist,key,target,rows,model['numbers'])
         if picks:
             out[key] = picks
+    archive = folder/'rankings.json'
+    old = json.loads(archive.read_text()) if archive.exists() else {}
     if out:
         snap = dict(date=str(target), created_at=finished.isoformat(), source_date=str(yesterday),
                     source='pachinavi', models=out)
-        archive = folder/'rankings.json'
-        if archive.exists():
-            old = json.loads(archive.read_text())
-            snap['models'] = {**out, **old['models']}
-            snap['created_at'] = old['created_at']
-        write_json(archive,snap)
-        data['provisional'] = snap
-        write_json(base/'data.json',data)
+        stamps = dict(old.get('timestamps',{}))
+        for k in out:
+            stamps.setdefault(k,finished.isoformat())
+        snap['timestamps'] = stamps
+        saved = {**out, **old.get('models',{})}
+        write_json(archive,{**snap,'models':saved})
+        data['provisional'] = {**snap,'models':{k:saved[k] for k in out}}
+    else:
+        data.pop('provisional',None)
+    write_json(base/'data.json',data)
     print('Provisional models', sorted(out))
 
 

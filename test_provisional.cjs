@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert');
+const src=fs.readFileSync('index.html','utf8');
+const ctx=vm.createContext({Date,Intl,DATA:{},safe:String});
+vm.runInContext(src.slice(src.indexOf('function todayJST'),src.indexOf('function activeModels'))+src.slice(src.indexOf('function provisionalHTML'),src.indexOf('function drawForecast')),ctx);
+let day=ctx.todayJST();
+ctx.DATA.provisional={date:day,source:'pachinavi',source_date:ctx.todayJST(new Date(Date.now()-86400000)),models:{mr:[{number:210,games:800,difference:-200}]}};
+let display=status=>ctx.provisionalHTML({id:'mr'},{date:day},{status});
+assert.match(display('waiting_for_results'),/210番台/);
+assert.equal(display('ready'),'');
+ctx.DATA.provisional.date='2000-01-01';
+assert.equal(display('waiting_for_results'),'');

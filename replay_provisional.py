@@ -37,6 +37,9 @@ def replay():
 
 if __name__=='__main__':
     h=replay()
+    import sys
+    if '--check-source' not in sys.argv:
+        sys.exit()
     day=date(2026,12,27)
     tables=fetch(day)
     for k,t in tables.items():

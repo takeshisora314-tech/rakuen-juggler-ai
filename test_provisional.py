@@ -60,10 +60,30 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(result['girls']['status'],'replaced')
             self.assertNotIn('late',result)
             self.assertEqual(result['mr']['status'],'pending')
+            from provisional import URL
+            write_json(root/'machines.json',dict(models=[dict(id='mr',name='mr',installations=[
+                {'from':None,'until':None,'numbers':[210,211]}])]))
+            cache=folder.parent/'2026-12-30'/'pachinavi.json'
+            def check(rows,source_day=day):
+                write_json(cache,dict(source=URL,date=source_day,models={'mr':rows}))
+                settle(root,now+timedelta(hours=7))
+                return json.loads(answer.read_text())['models']['mr']
+            rows={'210':[5000,-130],'211':[2000,0]}
+            self.assertEqual(check(rows,'2026-12-28')['status'],'pending')
+            self.assertEqual(check({'210':[5000,-130]})['status'],'pending')
+            partial=json.loads(data.read_text())
+            partial['machine_records']=[dict(date=day,model_id='mr',number=211,games=2000,bb=8,rb=4,difference=15)]
+            write_json(data,partial)
+            self.assertEqual(check(rows)['status'],'pending')
+            rows['211'][1]=15
+            fallback=check(rows)
+            self.assertEqual(fallback['status'],'backup')
+            self.assertEqual(fallback['results'][0],{'number':210,'difference':-130,'source':'pachinavi'})
             obj=json.loads(data.read_text())
+            self.assertEqual(obj,dict(partial,provisional_answers=obj['provisional_answers']))
             obj['machine_records']=[dict(date=day,model_id='mr',number=210,games=5000,bb=22,rb=18,difference=800)]
             write_json(data,obj)
-            settle(root,now+timedelta(hours=6))
+            settle(root,now+timedelta(hours=8))
             obj=json.loads(data.read_text())
             self.assertEqual(obj['provisional_answers'][0]['models']['mr']['results'][0]['difference'],800)
             self.assertEqual(obj['evaluation'],{'original':True})

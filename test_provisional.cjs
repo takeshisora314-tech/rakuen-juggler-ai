@@ -16,3 +16,9 @@ assert.match(ctx.provisionalResults('mr'),/実績待ち（0\/1台）/);
 assert.equal(ctx.provisionalResults('girls'),'');
 ctx.DATA.provisional_answers[0].models.mr={status:'replaced'};
 assert.doesNotMatch(ctx.provisionalResults('mr'),/的中率/);
+
+ctx.DATA.provisional_answers[0].models.mr={status:'backup',results:[
+ {number:210,difference:100,source:'pachinavi'}, {number:211,difference:-100,source:'min-repo'}]};
+assert.match(ctx.provisionalResults('mr'),/50.0％/);
+assert.match(ctx.provisionalResults('mr'),/100枚（パチナビ）/);
+assert.match(ctx.provisionalResults('mr'),/-100枚（みんレポ）/);

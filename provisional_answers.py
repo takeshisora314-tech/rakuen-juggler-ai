@@ -1,9 +1,9 @@
 """Score only archived fallback rankings, separately from standard forecasts."""
 import json
 from datetime import date, datetime, timedelta
-from collect_sources import BASE, write_json
+from collect_sources import BASE, write_json, layout_on
 from forecast_engine import valid_record, record_index
-from provisional import JST, in_morning_window
+from provisional import URL, JST, in_morning_window
 
 
 def score(snap, regular, index):
@@ -26,10 +26,48 @@ def score(snap, regular, index):
         results = []
         for n in numbers:
             row = index.get((day, key, n), {})
-            results.append({'number': n, 'difference': row['difference'] if valid_record(row) else None})
+            results.append({'number': n, 'difference': row['difference'] if valid_record(row) else None,
+                            'source': row.get('source','min-repo') if valid_record(row) else None})
         out[key] = {'status':'complete' if all(r['difference'] is not None for r in results)
                     else 'pending', 'results':results}
     return out
+
+
+def apply_backup(base, day, models, index):
+    """Use only the next morning's actuals, never the file used to predict this day."""
+    following = date.fromisoformat(day) + timedelta(days=1)
+    path = base/'history'/'provisional'/str(following)/'pachinavi.json'
+    if not path.exists() or not any(m['status']=='pending' for m in models.values()):
+        return
+    cache = json.loads(path.read_text())
+    if cache.get('source') != URL or cache.get('date') != day:
+        return
+    config = json.loads((base/'machines.json').read_text())
+    for model in layout_on(config, day):
+        key = model['model_id']
+        item = models.get(key, {})
+        if item.get('status') != 'pending':
+            continue
+        rows = cache.get('models', {}).get(key, {})
+        if set(rows) != {str(n) for n in model['numbers']}:
+            continue
+        if not all(isinstance(v,list) and len(v)==2 and
+                   type(v[0]) is int and 0<=v[0]<=30000 and
+                   type(v[1]) is int and abs(v[1])<=30000 and (v[0] or not v[1])
+                   for v in rows.values()) or not any(v[0] for v in rows.values()):
+            continue
+        if any(str(r['number']) not in rows for r in item['results']):
+            continue
+        # Reject the entire model on any disagreement, even outside the top ten.
+        for n in model['numbers']:
+            known = index.get((day,key,n), {})
+            if valid_record(known) and rows[str(n)] != [known['games'],known['difference']]:
+                break
+        else:
+            for result in item['results']:
+                if result['difference'] is None:
+                    result.update(difference=rows[str(result['number'])][1], source='pachinavi')
+            item['status'] = 'backup'
 
 
 def run(base=BASE, now=None):
@@ -53,6 +91,8 @@ def run(base=BASE, now=None):
         dest = path.with_name('answers.json')
         old = json.loads(dest.read_text()) if dest.exists() else {}
         models = score(snap, regular, index)
+        if day < str(now.date()):
+            apply_backup(base, day, models, index)
         for key, item in old.get('models', {}).items():
             if item['status'] == 'complete' and models.get(key,{}).get('status') != 'replaced':
                 models[key] = item

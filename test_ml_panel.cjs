@@ -31,3 +31,6 @@ assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target)
 
 if(report.penalty.normal_all.days)assert.match(render(report.target),/減点テスト/);
 assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/減点テスト/);
+
+assert.match(render(report.target),/前日1〜1,000G/);
+assert.doesNotMatch(context.shadowHTML({id:'mr',name:'mr'},report,report.target),/前日1〜1,000G/);

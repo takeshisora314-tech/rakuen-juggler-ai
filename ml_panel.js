@@ -70,6 +70,17 @@ function shadowHTML(model,report,today) {
       }
       html+='</details>';
     }
+    if(report.short_loss){
+      html+='<details><summary>前日1〜1,000Gでマイナスだった台</summary><p class="small">翌日に差枚がプラスになった割合。同日の他の台は該当台数に合わせて日ごとに重み付けしています。</p>';
+      for(const [key,label] of [['all','全期間'],['before','20台時'],['after','39台時'],['recent','直近21暦日']]){
+        const b=report.short_loss[key];
+        if(!b?.low)continue;
+        html+='<h4>'+label+'・該当 '+safe(b.matched_days)+'日</h4><p>'+safe(b.low.hits)+'/'+safe(b.low.count)+'台プラス（'+(100*b.low.hits/b.low.count).toFixed(1)+'％） 平均 '+safe(b.low.mean)+'枚</p>';
+        if(b.comparison_count===b.low.count)html+='<p>同日の他の台 '+safe(b.other_rate)+'％ 平均 '+safe(b.other_mean)+'枚</p>';
+        if(b.swaps)html+='<p>前日差枚が最も低い該当台を通常3位と入れ替えた試算（'+safe(b.swaps)+'日）<br>上位3台の1台平均の変化 '+safe(b.top3_delta)+'枚</p>';
+      }
+      html+='</details>';
+    }
     html+='<h4>共通AIの試算</h4>';
   }
   const rows=report.rankings[id]||[];

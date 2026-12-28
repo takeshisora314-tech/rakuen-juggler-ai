@@ -205,3 +205,36 @@ class PenaltyTests(unittest.TestCase):
         self.assertEqual(r['normal']['delta'],200)
         self.assertEqual(r['normal']['penalty']['hits'],2)
         self.assertEqual(r['normal']['changes'][0]['removed'],[1])
+
+class ShortLossTests(unittest.TestCase):
+    def test_boundaries(self):
+        from my6_short_loss import selected
+        for g,d,expected in [(0,-1,False),(1,-1,True),(1000,-1,True),(1001,-1,False),(500,0,False)]:
+            self.assertEqual(selected(dict(games=g,difference=d)),expected)
+
+    def test_same_dates(self):
+        from my6_short_loss import run
+        target=date(2026,12,28)
+        cfg=dict(models=[dict(id='myj6',name='VI',installations=[
+            {'from':'2026-12-25','until':None,'numbers':list(range(2201,2240))}])])
+        rows=[dict(date=str(target-i*DAY),model_id='myj6',number=n,games=4000,difference=0,bb=5,rb=8)
+              for i in (2,1) for n in range(2201,2240)]
+        rows[0].update(games=1000,difference=-100)
+        rows[1].update(games=800,difference=-200)
+        rows[39]['difference']=1000
+        rows[40]['difference']=-100
+        picks={target-DAY:[2203,2204,2205]}
+        result=run(cfg,rows,target,picks)['after']
+        self.assertEqual(result['matched_days'],1)
+        self.assertEqual(result['low']['count'],2)
+        self.assertEqual(result['lift'],450)
+        self.assertEqual(result['candidate']['mean'],-100)
+        self.assertEqual(run(cfg,rows[:-1],target,picks)['all']['matched_days'],0)
+
+    def test_matching_weights(self):
+        from my6_short_loss import aggregate
+        group=aggregate([dict(day='d1',numbers=[1,2],low=[0,100],others=[300],swap=[]),
+                         dict(day='d2',numbers=[1],low=[-100],others=[0,0],swap=[])])
+        self.assertEqual(group['other_mean'],200)
+        self.assertEqual(group['other_rate'],66.7)
+        self.assertEqual(group['lift'],-200)

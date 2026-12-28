@@ -1,5 +1,6 @@
 """Research only. Rolling next-day classification and regression. No production writes."""
 import my6_store
+import my6_short_loss
 import my6_penalty
 from my6_trial import alternatives, evaluate_days
 from collections import defaultdict
@@ -247,12 +248,24 @@ def evaluate(base, cfg, target, examples, actual):
                 evaluated_rows=len(errors),metrics=metrics)
 
 
+def short_loss_report(base,cfg,records,target):
+    picks={}
+    for ago in range(1,90):
+        day=target-ago*DAY
+        path=base/'history'/'forecasts'/(str(day)+'.json')
+        if path.exists():
+            picks[day]=normal_picks(json.loads(path.read_text()),day,'myj6')
+    return my6_short_loss.run(cfg,records,target,picks)
+
+
 def run(base=BASE, target=None):
     cfg = json.loads((base/'machines.json').read_text())
     records = json.loads((base/'data.json').read_text())['machine_records']
     target = target or datetime.now(JST).date()
     examples,actual = dataset(cfg,records,target)
     report = evaluate(base,cfg,target,examples,actual)
+    report['short_loss']=short_loss_report(base,cfg,records,target)
+    print('SHORT_LOSS',json.dumps(report['short_loss'],separators=(',',':')))
     rankings,count = predict(examples,actual,target)
     solo, trained = predict(*my6_only(examples,actual),target)
     trees, count_tree = predict(*my6_only(examples,actual),target,boosted=True)

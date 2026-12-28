@@ -8,7 +8,7 @@ import collect_machines as cm
 
 
 class BlankReportTests(unittest.IsolatedAsyncioTestCase):
-    async def collect(self, second, status=200):
+    async def collect(self, second, status=200, archived=False, redirect=False):
         api = MagicMock()
         api.TimeoutError = TimeoutError
         driver = api.async_playwright.return_value.__aenter__.return_value
@@ -56,7 +56,12 @@ class BlankReportTests(unittest.IsolatedAsyncioTestCase):
             return node
 
         page.locator.side_effect = locator
-        page.goto = AsyncMock(side_effect=lambda *a, **kw: response(index, 'index'))
+        async def navigate(url, **kw):
+            if url == index:
+                return response(index, 'index')
+            self.assertEqual(url, machine)
+            return response(report if redirect else url, 'table')
+        page.goto = AsyncMock(side_effect=navigate)
         page.go_back = AsyncMock(side_effect=lambda **kw: response(index, 'index'))
         model = dict(model_id='neoim', name='test', numbers=nums)
         policy = MagicMock()
@@ -67,7 +72,9 @@ class BlankReportTests(unittest.IsolatedAsyncioTestCase):
               patch.object(cm, 'layout_on', return_value=[model]),
               patch.object(cm.asyncio, 'sleep', new_callable=AsyncMock)):
             try:
-                await cm.scrape({}, date(2026,12,26), self.result)
+                prior = [dict(model_id='neoim', date='2026-12-24', source='min-repo',
+                              source_url=cm.ORIGIN+'/122/?kishu=test')] if archived else []
+                await cm.scrape({}, date(2026,12,26), self.result, prior)
             finally:
                 browser.close.assert_awaited_once()
                 page.go_back.assert_awaited_once()
@@ -95,4 +102,20 @@ class BlankReportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(PermissionError):
             await self.collect('Verify you are human')
         self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.result['records'], [])
+
+    async def test_blank_report_recovers_verified_table(self):
+        await self.collect('', archived=True)
+        self.assertEqual(self.result['empty_report_dates'], ['2026-12-25'])
+        self.assertEqual(self.result['models']['neoim']['status'], 'complete')
+        self.assertEqual(len(self.result['records']),39)
+        self.assertEqual(self.result['records'][0]['source_url'],cm.ORIGIN+'/123/?kishu=test')
+
+    async def test_redirect_does_not_add_rows(self):
+        await self.collect('', archived=True, redirect=True)
+        self.assertEqual(self.result['records'], [])
+
+    async def test_denial_never_uses_cached_queries(self):
+        with self.assertRaises(PermissionError):
+            await self.collect('', 403, archived=True)
         self.assertEqual(self.result['records'], [])

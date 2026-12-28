@@ -1,0 +1,165 @@
+"""Research only. Rolling next-day classification and regression. No production writes."""
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from statistics import mean
+from zoneinfo import ZoneInfo
+import json
+import math
+
+from sklearn.feature_extraction import DictVectorizer
+from sklearn.linear_model import LogisticRegression, Ridge
+from collect_sources import BASE, layout_on, write_json
+from forecast_engine import valid_record, record_index, snapshot_id
+from morning_window import in_morning_window
+
+DAY = timedelta(days=1)
+JST = ZoneInfo("Asia/Tokyo")
+
+
+def event(day):
+    return {"five": int(day.day % 10 == 5), "double": int(day.day in (11, 22)),
+            "month_day": int(day.month == day.day)}
+
+
+def dataset(cfg, records, target):
+    """Use at most 90 prior calendar days. Features are built before appending each day's outcomes."""
+    start = target - 90*DAY
+    index = record_index([r for r in records if str(start) <= r['date'] < str(target) and valid_record(r)])
+    past = defaultdict(list)
+    examples = defaultdict(dict)
+    actual = defaultdict(dict)
+    for offset in range(91):
+        day = start + offset*DAY
+        for model in layout_on(cfg,str(day)):
+            k = model['model_id']
+            nums = model['numbers']
+            prior = {n: index.get((str(day-DAY),k,n)) for n in nums}
+            ready = all(prior.values())
+            for n in nums:
+                key = (k,n)
+                prev = prior[n]
+                hist = [r for r in past[key] if r['date'] >= str(day-14*DAY) and r['games']>0][-7:]
+                if ready and prev['games']>0 and len(hist)>=3:
+                    games = sum(r['games'] for r in hist)
+                    # Smooth noisy bonus counts, especially after a short session.
+                    features = {"model="+k:1, "unit="+k+"/"+str(n):1, "dow="+str(day.weekday()):1,
+                        "g":prev['games']/5000, "diff":prev['difference']/2000,
+                        "short_loss":int(prev['games']<=1000 and prev['difference']<0),
+                        "big_win":int(prev['difference']>=2000),
+                        "dip3":sum(r['difference'] for r in hist[-3:])/4000,
+                        "mean_diff":mean(r['difference'] for r in hist)/1500,
+                        "games7":games/30000,
+                        "bb7":(sum(r['bb'] for r in hist)-games/280)*1000/(games+5000),
+                        "rb7":(sum(r['rb'] for r in hist)-games/350)*1000/(games+5000),
+                        "rb1":(prev['rb']-prev['games']/350)*1000/(prev['games']+3000),
+                        **event(day)}
+                    features.update({k+'/'+name:v for name,v in event(day).items()})
+                    examples[day][key] = features
+                row = index.get((str(day),k,n))
+                if row:
+                    actual[day][key] = row['difference']
+                    past[key].append(row)
+    return examples,actual
+
+
+def predict(examples, actual, day):
+    days = [d for d in sorted(examples) if day-90*DAY<=d<day and actual.get(d)]
+    if len(days)<28 or not examples.get(day):
+        return {},0
+    training = [(x,actual[d][key]) for d in days for key,x in examples[d].items() if key in actual[d]]
+    if len(training)<200 or len({v>0 for x,v in training})<2:
+        return {},0
+    vec = DictVectorizer()
+    matrix = vec.fit_transform([x for x,v in training])
+    labels = [v for x,v in training]
+    classifier = LogisticRegression(C=0.04, max_iter=500,solver='lbfgs').fit(matrix,[v>0 for v in labels])
+    regressor = Ridge(alpha=100,solver='lsqr').fit(matrix,labels)
+    test = vec.transform(list(examples[day].values()))
+    out = defaultdict(list)
+    for (k,n),p,v in zip(examples[day],classifier.predict_proba(test)[:,1],regressor.predict(test)):
+        if not (0<=p<=1 and math.isfinite(v)):
+            raise ValueError('invalid ML output')
+        out[k].append(dict(number=n,probability=round(float(p),6),expected_difference=round(float(v),1)))
+    for rows in out.values():
+        rows.sort(key=lambda r:(-r['probability'],-r['expected_difference'],r['number']))
+    return dict(out),len(training)
+
+
+def normal_picks(snap, day, key):
+    if (snap.get('date')!=str(day) or snap.get('kind')!='prospective'
+            or snap.get('snapshot_id')!=snapshot_id(snap)):
+        return []
+    m = snap['models'].get(key,{})
+    if m.get('status')!='ready' or m.get('latest_source_date')!=str(day-DAY):
+        return []
+    stamp = datetime.fromisoformat(m.get('created_at',snap['created_at']))
+    if not stamp.tzinfo or stamp.astimezone(JST).date()!=day or not in_morning_window(stamp):
+        return []
+    return [r['number'] for r in m['strategies'][m['selection']['strategy']][:3]]
+
+
+def evaluate(base, cfg, target, examples, actual):
+    paired = defaultdict(list)
+    errors = []
+    for day in sorted(examples):
+        if day>=target:
+            continue
+        predictions,_ = predict(examples,actual,day)
+        if not predictions:
+            continue
+        path = base/'history'/'forecasts'/(str(day)+'.json')
+        snap = json.loads(path.read_text()) if path.exists() else {}
+        for m in layout_on(cfg,str(day)):
+            k = m['model_id']
+            rows = predictions.get(k,[])
+            truth = {n:actual[day][k,n] for n in m['numbers'] if (k,n) in actual[day]}
+            if not rows or len(truth)!=len(m['numbers']):
+                continue
+            prior = [v for d,table in actual.items() if d<day for (model,n),v in table.items() if model==k]
+            if not prior:
+                continue
+            p0 = mean(v>0 for v in prior)
+            v0 = mean(prior)
+            for row in rows:
+                y = truth[row['number']]
+                errors.append(((row['probability']-(y>0))**2,(p0-(y>0))**2,
+                               abs(row['expected_difference']-y),abs(v0-y)))
+            normal = normal_picks(snap,day,k)
+            ml = [r['number'] for r in rows[:3]]
+            if not all(len(set(group))==3 and set(group)<=set(truth) for group in (normal,ml)):
+                continue
+            paired[k].append((str(day),[truth[n] for n in normal],[truth[n] for n in ml],mean(truth.values())))
+    def summarize(days):
+        result = dict(days=len(days), first=days[0][0],last=days[-1][0],
+                      all_mean=round(mean(d[3] for d in days),1))
+        for i,name in enumerate(['normal','ml'],1):
+            vs = [v for d in days for v in d[i]]
+            result[name] = dict(hits=sum(v>0 for v in vs),total=len(vs),mean=round(mean(vs),1))
+        return result
+    metrics = dict(zip(('brier','baseline_brier','mae','baseline_mae'),
+                       [round(mean(col),6) for col in zip(*errors)]))
+    return dict(paired={k:summarize(v) for k,v in paired.items()},
+                overall=summarize(sorted(sum(paired.values(),[]))) if paired else {},
+                evaluated_rows=len(errors),metrics=metrics)
+
+
+def run(base=BASE, target=None):
+    cfg = json.loads((base/'machines.json').read_text())
+    records = json.loads((base/'data.json').read_text())['machine_records']
+    target = target or datetime.now(JST).date()
+    examples,actual = dataset(cfg,records,target)
+    report = evaluate(base,cfg,target,examples,actual)
+    rankings,count = predict(examples,actual,target)
+    report.update(target=str(target),source_date=str(target-DAY),training_rows=count,
+        source_days=sum(bool(v) for v in actual.values()),version='ml-shadow-v1',
+        missing=[m['model_id'] for m in layout_on(cfg,str(target)) if m['model_id'] not in rankings])
+    print('ML_REPORT',json.dumps(report,separators=(',',':')))
+    report['rankings'] = rankings
+    write_json(base/'ml_preview.json',report)
+    print('ML_COUNTS',{k:len(v) for k,v in rankings.items()})
+    return report
+
+
+if __name__=='__main__':
+    run()

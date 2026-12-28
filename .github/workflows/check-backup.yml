@@ -46,21 +46,6 @@ jobs:
                   return res.ok
               day='2026-12-27'
               try:
-                  if visit('https://pachinavi.net/data/hall/ab9cc8a7413d/'):
-                      p.get_by_role('heading',name='2026年12月').wait_for()
-                      p.get_by_role('button',name=re.compile('^27 ')).click()
-                      p.get_by_role('heading',name='12/27(日) の中身').wait_for()
-                      for key,name in models.items():
-                          try:
-                              btn=p.get_by_role('button',name=re.compile('^'+name))
-                              btn.click()
-                              p.get_by_role('heading',name=re.compile('^'+name+'.*台番別')).wait_for()
-                              more=p.get_by_role('button',name=re.compile('残り.*台を見る'))
-                              if more.count(): more.click()
-                              report(day,key,table(p))
-                          except Exception as e: print('ERROR',key,str(e).splitlines()[0])
-              except Exception as e: print('ERROR pachinavi',str(e).splitlines()[0])
-              try:
                   p=browser.new_page(locale='ja-JP',timezone_id='Asia/Tokyo')
                   if visit('https://slo-navi.com/hall/12161/'):
                       dates=re.findall(r'2026/\d\d/\d\d',p.locator('body').inner_text())
@@ -73,10 +58,13 @@ jobs:
                               continue
                           if not ok:
                               continue
-                          if date.replace('-','/') not in p.locator('body').inner_text() or '上新屋' not in p.locator('body').inner_text():
+                          label=p.title()+' '+p.locator('body').inner_text()[:250]
+                          jp='%d年%d月%d日'%tuple(map(int,date.split('-')))
+                          if (date.replace('-','/') not in label and jp not in label) or '上新屋' not in label:
                               print('DATE_OR_HALL_MISMATCH',date)
                               continue
-                          rows=table(p)
+                          rows=[r for r in table(p) if len(r)>=6 and 'ジャグ' in r[0] and r[1].strip().isdigit()]
+                          print('TABLE',date,len(rows),len(set(r[1] for r in rows)))
                           for key,name in models.items():
                               report(date,key,[r[1:] for r in rows if r and name in r[0]])
               except Exception as e: print('ERROR slo-navi',str(e).splitlines()[0])

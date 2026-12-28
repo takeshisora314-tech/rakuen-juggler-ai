@@ -57,7 +57,7 @@ def fetch(day):
                 more = p.get_by_role('button', name=re.compile('残り.*台を見る'))
                 if more.count():
                     more.click()
-                rows = p.locator('table tr').evaluate_all('rs=>rs.map(r=>Array.from(r.cells,c=>c.innerText.trim()))')
+                rows = p.locator('table').filter(has=p.get_by_role('columnheader', name='台番', exact=True)).locator('tr').evaluate_all('rs=>rs.map(r=>Array.from(r.cells,c=>c.innerText.trim()))')
                 found[key] = parse(rows, count)
             except Exception as error:
                 print('Skipped', key, str(error).splitlines()[0])
@@ -74,38 +74,21 @@ def history(records):
     return out
 
 
-def bucket(row):
-    g, d = row
-    return (g <= 1000, -1 if d < 0 else 1 if d >= 2000 else 0)
-
-
 def rank(hist, key, target, previous, numbers):
-    # Estimate next-day relative difference for similar days. Shrink small samples.
-    if not previous or set(previous) != set(numbers) or not any(g for g,d in previous.values()):
+    # Recent drawdown relative to each machine's usual daily volume.
+    if not previous or set(previous) != set(numbers):
         return []
-    one = timedelta(days=1)
-    totals = defaultdict(list)
-    machines = defaultdict(list)
-    for ago in range(89, 0, -1):
-        day = target - timedelta(days=ago)
-        before = hist.get((key,day-one), {})
-        after = previous if ago == 1 else hist.get((key,day), {})
-        common = [n for n in numbers if n in before and n in after and before[n][0] and after[n][0]]
-        if len(common) < 3:
-            continue
-        center = mean(after[n][1] for n in common)
-        for n in common:
-            value = after[n][1] - center
-            totals[bucket(before[n])].append(value)
-            machines[n].append(value)
     ranked = []
     for n,(g,d) in previous.items():
-        pool, past = totals[bucket((g,d))], machines[n]
-        if not g or len(past) < 7 or len(pool) < 10:
+        past = [hist.get((key,target-timedelta(days=i)),{}).get(n) for i in range(2,91)]
+        past = [r for r in past if r and r[0]>0]
+        if g <= 0 or len(past)<7:
             continue
-        score = sum(pool)/(len(pool)+50) + sum(past)/(len(past)+60)
-        ranked.append(dict(number=n, games=g, difference=d, days=len(past), score=round(score, 3)))
-    return sorted(ranked, key=lambda r:(-r['score'],r['number']))[:10]
+        typical = mean(r[0] for r in past)
+        drawdown = -sum(r[1] for r in past[:2])-d
+        score = drawdown + (1000*max(0,1-g/typical) if d<0 else 0)
+        ranked.append(dict(number=n,games=g,difference=d,days=len(past)+1,score=round(score,3)))
+    return sorted(ranked,key=lambda r:(-r['score'],r['number']))[:10]
 
 
 def run(base=BASE, clock=lambda:datetime.now(JST), collect=fetch):

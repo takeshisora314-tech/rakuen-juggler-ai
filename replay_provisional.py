@@ -25,10 +25,13 @@ def replay():
                 continue
             values=[actual[x['number']][1] for x in top]
             all_diff=[d for g,d in actual.values()]
-            results.setdefault(k,[]).append([sum(d>0 for d in values)/3,mean(values),
+            results.setdefault(("recent-" if i<21 else "older-")+k,[]).append([sum(d>0 for d in values)/3,mean(values),
                 mean(d>0 for d in all_diff),mean(all_diff)])
     for k,days in list(results.items())+[('total',sum(results.values(),[]))]:
         print('RESULT',k,len(days),*(round(mean(c),5) for c in zip(*days)))
+    for label in ("recent-","older-"):
+        items=sum([v for k,v in results.items() if k.startswith(label) and not k.endswith("myj5")],[])
+        print("RESULT",label,len(items),*(round(mean(c),5) for c in zip(*items)))
     return h
 
 
